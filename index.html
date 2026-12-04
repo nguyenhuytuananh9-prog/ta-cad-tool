@@ -2029,6 +2029,7 @@
       </div>
 
       <div id="authNoticeBox" class="info-box" style="display: none;"></div>
+      <div id="authErrorBox" class="auth-error-box"></div>
 
       <div class="auth-tabs" role="tablist">
         <button type="button" class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Đăng nhập</button>
@@ -3401,6 +3402,12 @@
           if (error) {
             return { ok: false, error: translateAuthError(error, "register") };
           }
+          if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+            return {
+              ok: false,
+              error: "Email này đã được đăng ký trước đó. Vui lòng chuyển sang tab Đăng nhập hoặc dùng Quên mật khẩu."
+            };
+          }
           if (data && data.session && data.user) {
             const session = buildSessionFromUser(data.user, normEmail, cleanName);
             writeJson(STORAGE_KEYS.SESSION, session);
@@ -3500,6 +3507,20 @@
       `;
     }
 
+    function showAuthError(message) {
+      const box = document.getElementById("authErrorBox");
+      if (!box) return;
+      box.textContent = message;
+      box.style.display = "block";
+    }
+
+    function clearAuthError() {
+      const box = document.getElementById("authErrorBox");
+      if (!box) return;
+      box.textContent = "";
+      box.style.display = "none";
+    }
+
     function showForgotError(message) {
       const box = document.getElementById("forgotErrorBox");
       if (!box) return;
@@ -3512,6 +3533,36 @@
       if (!box) return;
       box.textContent = "";
       box.style.display = "none";
+    }
+
+    function resetAuthForms() {
+      [
+        "loginEmail",
+        "loginPassword",
+        "regName",
+        "regEmail",
+        "regPassword",
+        "forgotEmail",
+        "forgotOtp",
+        "forgotNewPass"
+      ].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+
+      const noticeEl = document.getElementById("authNoticeBox");
+      if (noticeEl) {
+        noticeEl.textContent = "";
+        noticeEl.style.display = "none";
+      }
+      clearAuthError();
+      clearForgotError();
+
+      const otpHint = document.getElementById("otpSentHint");
+      if (otpHint) otpHint.innerHTML = "";
+
+      forgotState = { email: "", verified: false };
+      clearForgotCooldown();
     }
 
     function updateResendBtnUi() {
@@ -3549,41 +3600,27 @@
     }
 
     function openForgotFromLogin() {
-      const loginEmail = (document.getElementById("loginEmail")?.value || "").trim();
-      const forgotEmailInput = document.getElementById("forgotEmail");
-      if (loginEmail && forgotEmailInput) {
-        forgotEmailInput.value = loginEmail;
-      }
       switchAuthTab("forgot");
     }
 
     function openAuthModal(tab = "login", noticeMessage = "") {
-      const noticeEl = document.getElementById("authNoticeBox");
-      if (noticeEl) {
-        if (noticeMessage) {
-          noticeEl.textContent = noticeMessage;
-          noticeEl.style.display = "block";
-        } else {
-          noticeEl.textContent = "";
-          noticeEl.style.display = "none";
-        }
-      }
-      clearForgotError();
       switchAuthTab(tab);
+      const noticeEl = document.getElementById("authNoticeBox");
+      if (noticeEl && noticeMessage) {
+        noticeEl.textContent = noticeMessage;
+        noticeEl.style.display = "block";
+      }
       document.getElementById("authModal").classList.add("active");
     }
 
     function closeAuthModal() {
       document.getElementById("authModal").classList.remove("active");
-      clearForgotError();
-      const noticeEl = document.getElementById("authNoticeBox");
-      if (noticeEl) {
-        noticeEl.textContent = "";
-        noticeEl.style.display = "none";
-      }
+      resetAuthForms();
     }
 
     function switchAuthTab(tab) {
+      resetAuthForms();
+
       document.querySelectorAll(".auth-tab").forEach((el) => {
         el.classList.toggle("active", el.dataset.tab === tab);
       });
@@ -3599,7 +3636,6 @@
       };
       document.getElementById("authModalTitle").textContent = titles[tab] || "Tài khoản";
 
-      clearForgotError();
       if (tab === "forgot") {
         setForgotStep(1);
       }
@@ -3621,6 +3657,7 @@
 
     async function handleLogin(e) {
       e.preventDefault();
+      clearAuthError();
       const email = document.getElementById("loginEmail").value;
       const password = document.getElementById("loginPassword").value;
       const btn = document.getElementById("loginSubmitBtn");
@@ -3636,6 +3673,7 @@
       }
 
       if (!res.ok) {
+        showAuthError(res.error);
         showToast(res.error, "error");
         return;
       }
@@ -3653,6 +3691,7 @@
 
     async function handleRegister(e) {
       e.preventDefault();
+      clearAuthError();
       const name = document.getElementById("regName").value;
       const email = document.getElementById("regEmail").value;
       const password = document.getElementById("regPassword").value;
@@ -3669,14 +3708,14 @@
       }
 
       if (!res.ok) {
+        showAuthError(res.error);
         showToast(res.error, "error");
         return;
       }
 
       if (res.needsEmailConfirm) {
-        document.getElementById("loginEmail").value = res.email || email;
-        document.getElementById("loginPassword").value = "";
         openAuthModal("login", `Đã tạo tài khoản! Vui lòng mở email ${res.email || email} để xác nhận trước khi đăng nhập.`);
+        document.getElementById("loginEmail").value = res.email || email;
         showToast("Đăng ký thành công! Vui lòng kiểm tra email để xác nhận.", "success");
         return;
       }
