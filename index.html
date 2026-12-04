@@ -1676,6 +1676,50 @@
       color: var(--muted);
     }
 
+    .email-suggest-box {
+      display: none;
+      margin-top: 6px;
+    }
+
+    .email-suggest-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-align: left;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .email-suggest-chip strong {
+      color: var(--primary);
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .email-suggest-chip:hover {
+      background: var(--soft-hover);
+      border-color: var(--primary);
+    }
+
+    .suggest-kbd {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      margin-left: 2px;
+      flex-shrink: 0;
+    }
+
     /* ================= FLOATING CONTACT ================= */
     .floating-contact {
       position: fixed;
@@ -2082,11 +2126,15 @@
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="form-group">
           <label for="loginEmail">Email</label>
-          <input type="email" id="loginEmail" required placeholder="nhapemail@gmail.com">
+          <input type="email" id="loginEmail" name="email" autocomplete="email" required placeholder="nhapemail@gmail.com"
+                 oninput="handleEmailSuggestInput(this, 'loginEmailSuggest')"
+                 onkeydown="handleEmailSuggestKeydown(event, this, 'loginEmailSuggest')"
+                 onblur="scheduleHideEmailSuggestion('loginEmailSuggest')">
+          <div id="loginEmailSuggest" class="email-suggest-box"></div>
         </div>
         <div class="form-group">
           <label for="loginPassword">Mật khẩu</label>
-          <input type="password" id="loginPassword" required placeholder="Nhập mật khẩu...">
+          <input type="password" id="loginPassword" name="password" autocomplete="current-password" required placeholder="Nhập mật khẩu...">
           <div class="forgot-inline-row">
             <button type="button" class="forgot-inline-link" onclick="openForgotFromLogin()">Quên mật khẩu?</button>
           </div>
@@ -2101,15 +2149,19 @@
       <form id="registerForm" style="display: none;" onsubmit="handleRegister(event)">
         <div class="form-group">
           <label for="regName">Họ và tên</label>
-          <input type="text" id="regName" required placeholder="Ví dụ: Nguyễn Văn A">
+          <input type="text" id="regName" name="name" autocomplete="name" required placeholder="Ví dụ: Nguyễn Văn A">
         </div>
         <div class="form-group">
           <label for="regEmail">Email</label>
-          <input type="email" id="regEmail" required placeholder="nhapemail@gmail.com">
+          <input type="email" id="regEmail" name="email" autocomplete="email" required placeholder="nhapemail@gmail.com"
+                 oninput="handleEmailSuggestInput(this, 'regEmailSuggest')"
+                 onkeydown="handleEmailSuggestKeydown(event, this, 'regEmailSuggest')"
+                 onblur="scheduleHideEmailSuggestion('regEmailSuggest')">
+          <div id="regEmailSuggest" class="email-suggest-box"></div>
         </div>
         <div class="form-group">
           <label for="regPassword">Mật khẩu (tối thiểu 6 ký tự)</label>
-          <input type="password" id="regPassword" minlength="6" required placeholder="Tạo mật khẩu...">
+          <input type="password" id="regPassword" name="password" autocomplete="new-password" minlength="6" required placeholder="Tạo mật khẩu...">
         </div>
         <button type="submit" class="btn btn-primary" id="registerSubmitBtn" style="width: 100%;">Tạo tài khoản</button>
       </form>
@@ -2140,7 +2192,11 @@
         <form id="forgotStep1" onsubmit="handleForgotSendOtp(event)">
           <div class="form-group">
             <label for="forgotEmail">Email đã đăng ký</label>
-            <input type="email" id="forgotEmail" required placeholder="nhapemail@gmail.com">
+            <input type="email" id="forgotEmail" name="email" autocomplete="email" required placeholder="nhapemail@gmail.com"
+                   oninput="handleEmailSuggestInput(this, 'forgotEmailSuggest')"
+                   onkeydown="handleEmailSuggestKeydown(event, this, 'forgotEmailSuggest')"
+                   onblur="scheduleHideEmailSuggestion('forgotEmailSuggest')">
+            <div id="forgotEmailSuggest" class="email-suggest-box"></div>
           </div>
           <button type="submit" class="btn btn-primary" id="sendOtpBtn" style="width: 100%;">Gửi mã OTP</button>
           <p class="auth-note">
@@ -2157,7 +2213,7 @@
           </div>
           <div class="form-group">
             <label for="forgotNewPass">Mật khẩu mới (tối thiểu 6 ký tự)</label>
-            <input type="password" id="forgotNewPass" minlength="6" required placeholder="Nhập mật khẩu mới...">
+            <input type="password" id="forgotNewPass" name="new-password" autocomplete="new-password" minlength="6" required placeholder="Nhập mật khẩu mới...">
           </div>
           <button type="submit" class="btn btn-success" id="confirmResetBtn" style="width: 100%;">Đổi mật khẩu</button>
           <div class="otp-resend-row">
@@ -3608,8 +3664,67 @@
       if (msgEl) msgEl.innerHTML = "";
     }
 
+    function hideEmailSuggestion(suggestId) {
+      const box = document.getElementById(suggestId);
+      if (!box) return;
+      box.style.display = "none";
+      box.innerHTML = "";
+    }
+
+    function scheduleHideEmailSuggestion(suggestId) {
+      setTimeout(() => hideEmailSuggestion(suggestId), 120);
+    }
+
+    function hideAllEmailSuggestions() {
+      ["loginEmailSuggest", "regEmailSuggest", "forgotEmailSuggest"].forEach(hideEmailSuggestion);
+    }
+
+    function handleEmailSuggestInput(inputEl, suggestId) {
+      const raw = (inputEl && inputEl.value ? inputEl.value : "").trim();
+      if (!raw || raw.includes("@") || /\s/.test(raw)) {
+        hideEmailSuggestion(suggestId);
+        return;
+      }
+      const box = document.getElementById(suggestId);
+      if (!box) return;
+      box.innerHTML = `
+        <button type="button" class="email-suggest-chip"
+          onmousedown="event.preventDefault(); applyEmailSuggestion('${escapeHtml(inputEl.id)}', '${escapeHtml(suggestId)}')"
+          onclick="applyEmailSuggestion('${escapeHtml(inputEl.id)}', '${escapeHtml(suggestId)}')">
+          <span>Gợi ý:</span>
+          <strong>${escapeHtml(raw)}@gmail.com</strong>
+          <span class="suggest-kbd">Tab</span>
+        </button>
+      `;
+      box.style.display = "block";
+    }
+
+    function applyEmailSuggestion(inputId, suggestId) {
+      const inputEl = document.getElementById(inputId);
+      if (!inputEl) return;
+      const raw = (inputEl.value || "").trim();
+      if (raw && !raw.includes("@")) {
+        inputEl.value = raw + "@gmail.com";
+      }
+      hideEmailSuggestion(suggestId);
+      inputEl.focus();
+    }
+
+    function handleEmailSuggestKeydown(event, inputEl, suggestId) {
+      const box = document.getElementById(suggestId);
+      if (!box || box.style.display !== "block") return;
+      if (event.key === "Tab" || event.key === "Enter") {
+        event.preventDefault();
+        applyEmailSuggestion(inputEl.id, suggestId);
+      } else if (event.key === "Escape") {
+        event.stopPropagation();
+        hideEmailSuggestion(suggestId);
+      }
+    }
+
     function resetAuthForms() {
       stopRegConfirmPolling();
+      hideAllEmailSuggestions();
 
       [
         "loginEmail",
