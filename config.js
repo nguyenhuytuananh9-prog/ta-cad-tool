@@ -4,7 +4,7 @@
 // Lưu ý giữ nguyên dấu ngoặc kép "..." và dấu phẩy , ở cuối mỗi dòng!
 // =============================================================================
 
-window.SHOP_CONFIG = {SUPABASE_URL: "https://cwoyinyzhaepijjqctzk.supabase.co/rest/v1/",
+window.SHOP_CONFIG = {SUPABASE_URL: "https://cwoyinyzhaepijjqctzk.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_u4VX6ZYniStpKGSk08RM9w_g5JdqZBI",
   // 1. THÔNG TIN THƯƠNG HIỆU WEBSITE
   // Tên cửa hàng hiển thị trên Logo, tiêu đề tab trình duyệt và chân trang
