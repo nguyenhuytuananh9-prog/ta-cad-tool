@@ -1015,6 +1015,45 @@
       margin-bottom: 10px;
     }
 
+    .hwid-input {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 1.05rem !important;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .poll-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .pending-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e40af;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+    }
+
     .issued-key-name {
       font-size: 0.84rem;
       font-weight: 700;
@@ -1337,7 +1376,7 @@
           <a href="#" id="heroDownloadBtn" target="_blank" rel="noopener" class="btn btn-outline btn-lg">⬇️ Tải bộ cài (.zip)</a>
         </div>
         <div class="trust-strip">
-          <div class="trust-item"><span class="trust-icon">✓</span> Cấp Key tự động sau 3 giây</div>
+          <div class="trust-item"><span class="trust-icon">✓</span> Cấp Key tự động 24/7 qua VietQR</div>
           <div class="trust-item"><span class="trust-icon">✓</span> Giữ nguyên 100% nét mảnh SHX</div>
           <div class="trust-item"><span class="trust-icon">✓</span> Cài đặt không cần quyền Admin</div>
           <div class="trust-item"><span class="trust-icon">✓</span> Hỗ trợ kỹ thuật qua Zalo 1-1</div>
@@ -1423,7 +1462,7 @@
         <div>
           <span class="section-kicker">Bản quyền đã mua</span>
           <h2 class="section-title">Kho Key của tôi</h2>
-          <p class="section-desc">Key bản quyền điện tử dạng Windows được cấp tự động sau khi thanh toán và lưu ngay trên trình duyệt của bạn.</p>
+          <p class="section-desc">Key kích hoạt theo Mã máy (HWID) được cấp tự động sau khi chuyển khoản VietQR và lưu ngay trên trình duyệt của bạn.</p>
         </div>
       </div>
 
@@ -1602,6 +1641,8 @@
       FACEBOOK_URL: "https://facebook.com",
       EMAIL_HO_TRO: "hotro@svcadstore.vn",
       DOWNLOAD_URL: "#",
+      SUPABASE_URL: "",
+      SUPABASE_ANON_KEY: "",
       PRODUCTS: []
     }, window.SHOP_CONFIG || {});
 
@@ -1609,7 +1650,8 @@
       CART: "svcad_cart_v1",
       KEYS: "svcad_keys_v1",
       USERS: "svcad_users_v1",
-      SESSION: "svcad_session_v1"
+      SESSION: "svcad_session_v1",
+      PENDING: "svcad_pending_order_v1"
     };
 
     // =========================================================================
@@ -1849,29 +1891,91 @@
     }
 
     // =========================================================================
-    // THANH TOÁN VIETQR TỰ ĐỘNG 3S & CẤP KEY KIỂU WINDOWS
+    // THANH TOÁN VIETQR THẬT (SUPABASE + SEPAY WEBHOOK) & CẤP KEY THEO HWID
     // =========================================================================
-    let simTimer = null;
+    let pollTimer = null;
+    let isCheckingOrder = false;
     let activeOrder = null;
 
-    function randomOrderCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "SV";
-      for (let i = 0; i < 6; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return code;
+    const HWID_REGEX = /^FF-[0-9A-F]{4}-[0-9A-F]{4}$/;
+
+    function getSupabaseBaseUrl() {
+      return String(CFG.SUPABASE_URL || "").trim().replace(/\/+$/, "");
     }
 
-    function generateLicenseKey(prefix = "FFVN") {
-      const cleanPrefix = String(prefix || "FFVN").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "FFVN";
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      const group = () => {
-        let out = "";
-        for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
-        return out;
+    function getSupabaseHeaders() {
+      const key = String(CFG.SUPABASE_ANON_KEY || "").trim();
+      const headers = {
+        "Content-Type": "application/json",
+        "apikey": key
       };
-      return `${cleanPrefix}-${group()}-${group()}-${group()}`;
+      // Tương thích cả Legacy anon JWT (eyJ...) và Publishable key mới (sb_publishable_...)
+      if (key.startsWith("eyJ")) {
+        headers["Authorization"] = `Bearer ${key}`;
+      }
+      return headers;
+    }
+
+    async function callSupabaseRpc(fnName, params) {
+      const baseUrl = getSupabaseBaseUrl();
+      const apiKey = String(CFG.SUPABASE_ANON_KEY || "").trim();
+      if (!baseUrl || !apiKey) {
+        throw new Error("Chưa cấu hình SUPABASE_URL và SUPABASE_ANON_KEY trong file config.js.");
+      }
+      const resp = await fetch(`${baseUrl}/rest/v1/rpc/${fnName}`, {
+        method: "POST",
+        headers: getSupabaseHeaders(),
+        body: JSON.stringify(params)
+      });
+      const text = await resp.text();
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {
+        data = null;
+      }
+      if (!resp.ok) {
+        const msg = (data && (data.message || data.error_description || data.hint)) || `Lỗi máy chủ (${resp.status})`;
+        throw new Error(msg);
+      }
+      return Array.isArray(data) ? data[0] : data;
+    }
+
+    function getProductMachineCount(product) {
+      if (Number(product.machines) > 0) return Number(product.machines);
+      const match = String(product.name || "").match(/(\d+)\s*m[aá]y/i);
+      return match ? Math.max(1, parseInt(match[1], 10)) : 1;
+    }
+
+    function buildCheckoutSlots(items) {
+      const slots = [];
+      let machineIndex = 1;
+      for (const entry of items) {
+        const perUnit = getProductMachineCount(entry.product);
+        const totalForEntry = perUnit * entry.qty;
+        for (let i = 0; i < totalForEntry; i++) {
+          slots.push({
+            index: machineIndex++,
+            productId: entry.product.id,
+            productName: entry.product.name,
+            downloadUrl: entry.product.downloadUrl || CFG.DOWNLOAD_URL || "#"
+          });
+        }
+      }
+      return slots;
+    }
+
+    function clearPollTimer() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      isCheckingOrder = false;
+    }
+
+    function closeCheckout() {
+      clearPollTimer();
+      document.getElementById("checkoutModal").classList.remove("active");
     }
 
     function openCheckout() {
@@ -1882,22 +1986,159 @@
       }
 
       closeCart();
-      clearSimTimer();
+      clearPollTimer();
 
-      const orderCode = randomOrderCode();
-      activeOrder = { orderCode, items, total };
+      const slots = buildCheckoutSlots(items);
+      activeOrder = {
+        items: items.map((x) => ({
+          id: x.product.id,
+          name: x.product.name,
+          qty: x.qty,
+          subtotal: x.subtotal,
+          downloadUrl: x.product.downloadUrl || CFG.DOWNLOAD_URL || "#"
+        })),
+        slots,
+        total,
+        hwids: [],
+        orderCode: "",
+        accessToken: ""
+      };
 
-      const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(CFG.BANK_ID)}-${encodeURIComponent(CFG.ACCOUNT_NO)}-compact2.png?amount=${total}&addInfo=${encodeURIComponent(orderCode)}&accountName=${encodeURIComponent(CFG.ACCOUNT_NAME)}`;
+      renderHwidStep();
+      document.getElementById("checkoutModal").classList.add("active");
+    }
+
+    function renderHwidStep() {
+      if (!activeOrder) return;
+      const { items, slots, total } = activeOrder;
+
+      document.getElementById("checkoutTitle").textContent = "Bước 1: Nhập Mã máy (HWID)";
+      document.getElementById("checkoutBody").innerHTML = `
+        <div class="order-summary">
+          ${items.map((x) => `
+            <div class="order-line">
+              <span>${escapeHtml(x.name)} × ${x.qty}</span>
+              <strong>${formatVND(x.subtotal)}</strong>
+            </div>
+          `).join("")}
+          <div class="order-line total">
+            <span>Tổng thanh toán</span>
+            <span style="color: var(--primary);">${formatVND(total)}</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <strong>Cách lấy Mã máy trong 5 giây:</strong><br>
+          Mở AutoCAD → nạp <code>FixFontVN.fas</code> → gõ lệnh <strong><code>FFKEY</code></strong> để xem Mã máy dạng <strong><code>FF-XXXX-XXXX</code></strong>.
+        </div>
+
+        <form id="hwidForm" onsubmit="submitHwidAndCreateOrder(event)">
+          ${slots.map((slot, idx) => `
+            <div class="form-group">
+              <label for="hwidInput_${idx}">
+                Mã máy #${slot.index} ${idx === 0 ? "(Bắt buộc)" : "(Tùy chọn — có thể lấy sau qua Zalo)"}
+              </label>
+              <input
+                type="text"
+                id="hwidInput_${idx}"
+                class="hwid-input"
+                maxlength="12"
+                placeholder="FF-XXXX-XXXX"
+                value="${escapeHtml(activeOrder.hwids[idx] || "")}"
+                ${idx === 0 ? "required" : ""}
+                oninput="this.value = this.value.toUpperCase().replace(/[^A-F0-9-]/g, '')"
+              >
+            </div>
+          `).join("")}
+
+          <button type="submit" class="btn btn-primary btn-lg" id="createOrderBtn" style="width: 100%;">
+            Tạo mã VietQR thanh toán
+          </button>
+        </form>
+        <p class="auth-note">Key bản quyền sẽ được đúc chính xác cho Mã máy bạn nhập ngay khi chuyển khoản thành công.</p>
+      `;
+    }
+
+    async function submitHwidAndCreateOrder(e) {
+      e.preventDefault();
+      if (!activeOrder) return;
+
+      const hwids = [];
+      for (let i = 0; i < activeOrder.slots.length; i++) {
+        const input = document.getElementById(`hwidInput_${i}`);
+        const val = (input ? input.value : "").trim().toUpperCase();
+        if (!val) {
+          if (i === 0) {
+            showToast("Vui lòng nhập Mã máy (HWID) từ lệnh FFKEY!", "error");
+            return;
+          }
+          continue;
+        }
+        if (!HWID_REGEX.test(val)) {
+          showToast(`Mã máy #${i + 1} chưa đúng định dạng FF-XXXX-XXXX (chỉ gồm số 0-9 và chữ A-F).`, "error");
+          if (input) input.focus();
+          return;
+        }
+        hwids.push(val);
+      }
+
+      const btn = document.getElementById("createOrderBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Đang tạo đơn hàng...";
+      }
+
+      try {
+        const productSummaryId = activeOrder.items.map((x) => `${x.id}x${x.qty}`).join(",");
+        const res = await callSupabaseRpc("create_order", {
+          p_product_id: productSummaryId,
+          p_hwid: hwids.join(", "),
+          p_amount: Math.round(Number(activeOrder.total))
+        });
+
+        if (!res || !res.order_code || !res.access_token) {
+          throw new Error("Không nhận được mã đơn từ máy chủ Supabase.");
+        }
+
+        activeOrder.hwids = hwids;
+        activeOrder.orderCode = res.order_code;
+        activeOrder.accessToken = res.access_token;
+        activeOrder.createdAt = new Date().toLocaleString("vi-VN");
+
+        // Lưu đơn đang chờ vào localStorage phòng khi khách lỡ đóng tab hoặc reload trên điện thoại
+        writeJson(STORAGE_KEYS.PENDING, activeOrder);
+        renderKeyVault();
+
+        renderQrPaymentStep();
+        startOrderPolling();
+      } catch (err) {
+        showToast(err.message || "Không thể tạo đơn hàng. Vui lòng thử lại!", "error");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Tạo mã VietQR thanh toán";
+        }
+      }
+    }
+
+    function renderQrPaymentStep() {
+      if (!activeOrder) return;
+      const { orderCode, items, total, hwids } = activeOrder;
+      const cleanAccNo = String(CFG.ACCOUNT_NO || "").replace(/\s+/g, "");
+      const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(CFG.BANK_ID)}-${encodeURIComponent(cleanAccNo)}-compact2.png?amount=${total}&addInfo=${encodeURIComponent(orderCode)}&accountName=${encodeURIComponent(CFG.ACCOUNT_NAME)}`;
 
       document.getElementById("checkoutTitle").textContent = `Thanh toán đơn #${orderCode}`;
       document.getElementById("checkoutBody").innerHTML = `
         <div class="order-summary">
           ${items.map((x) => `
             <div class="order-line">
-              <span>${escapeHtml(x.product.name)} × ${x.qty}</span>
+              <span>${escapeHtml(x.name)} × ${x.qty}</span>
               <strong>${formatVND(x.subtotal)}</strong>
             </div>
           `).join("")}
+          <div class="order-line">
+            <span>Mã máy (HWID)</span>
+            <strong style="font-family: Consolas, monospace;">${escapeHtml(hwids.join(", "))}</strong>
+          </div>
           <div class="order-line total">
             <span>Tổng chuyển khoản</span>
             <span style="color: var(--primary);">${formatVND(total)}</span>
@@ -1909,7 +2150,7 @@
           <img src="${qrUrl}" alt="Mã VietQR thanh toán ${escapeHtml(orderCode)}"
                onerror="this.style.display='none'; document.getElementById('qrFallbackMsg').style.display='block';">
           <div id="qrFallbackMsg" style="display: none; padding: 12px; color: var(--danger); font-size: 0.85rem;">
-            Không tải được ảnh VietQR (kiểm tra mạng hoặc BANK_ID / ACCOUNT_NO trong config.js). Bạn vẫn có thể chuyển khoản theo thông tin bên dưới hoặc test giả lập 3s.
+            Không tải được ảnh VietQR. Bạn vẫn có thể chuyển khoản thủ công theo đúng thông tin và nội dung CK bên dưới.
           </div>
 
           <div class="bank-info">
@@ -1917,8 +2158,8 @@
             <div class="bank-row">
               <span>Số tài khoản:</span>
               <div>
-                <strong>${escapeHtml(CFG.ACCOUNT_NO)}</strong>
-                <button type="button" class="copy-mini" onclick="copyText('${escapeHtml(CFG.ACCOUNT_NO)}', 'Đã copy Số tài khoản!')">Copy</button>
+                <strong>${escapeHtml(cleanAccNo)}</strong>
+                <button type="button" class="copy-mini" onclick="copyText('${escapeHtml(cleanAccNo)}', 'Đã copy Số tài khoản!')">Copy</button>
               </div>
             </div>
             <div class="bank-row"><span>Chủ tài khoản:</span><strong>${escapeHtml(CFG.ACCOUNT_NAME)}</strong></div>
@@ -1933,70 +2174,93 @@
           </div>
         </div>
 
-        <button type="button" class="btn btn-success btn-lg" id="simPayBtn" style="width: 100%;" onclick="startSimulatedPayment()">
-          ⚡ Giả lập đã chuyển khoản (Test 3s)
-        </button>
-        <p class="auth-note">Không cần nhập Mã máy — Hệ thống tự cấp Key bản quyền và lưu vào Kho Key của bạn.</p>
-      `;
+        <div class="poll-status" id="pollStatusBox">
+          ⏳ Đang chờ xác nhận chuyển khoản tự động từ ngân hàng (tự kiểm tra mỗi 3 giây)...
+        </div>
 
-      document.getElementById("checkoutModal").classList.add("active");
+        <button type="button" class="btn btn-primary" id="manualCheckBtn" style="width: 100%; margin-bottom: 8px;" onclick="checkOrderNow(true)">
+          🔄 Kiểm tra thanh toán ngay
+        </button>
+        <p class="auth-note">
+          Giữ nguyên nội dung chuyển khoản <strong>${escapeHtml(orderCode)}</strong> để hệ thống tự trả Key sau 2–5 giây.
+          <a href="#" style="color: var(--primary); font-weight: 600;" onclick="event.preventDefault(); clearPollTimer(); renderHwidStep();">Sửa Mã máy</a>
+        </p>
+      `;
     }
 
-    function clearSimTimer() {
-      if (simTimer) {
-        clearInterval(simTimer);
-        simTimer = null;
+    function startOrderPolling() {
+      clearPollTimer();
+      pollTimer = setInterval(() => {
+        checkOrderNow(false);
+      }, 3000);
+    }
+
+    async function checkOrderNow(isManual) {
+      if (!activeOrder || !activeOrder.orderCode || !activeOrder.accessToken) return;
+      if (isCheckingOrder) return;
+      isCheckingOrder = true;
+
+      const btn = document.getElementById("manualCheckBtn");
+      if (isManual && btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Đang kiểm tra giao dịch...";
+      }
+
+      try {
+        const res = await callSupabaseRpc("check_order", {
+          p_order_code: activeOrder.orderCode,
+          p_access_token: activeOrder.accessToken
+        });
+
+        if (res && res.status === "PAID" && res.license_key) {
+          clearPollTimer();
+          completeRealOrder(res.license_key);
+          return;
+        }
+
+        if (isManual) {
+          showToast("Chưa thấy tiền về cho đơn #" + activeOrder.orderCode + ". Đợi thêm vài giây rồi thử lại nhé.");
+        }
+      } catch (err) {
+        if (isManual) {
+          showToast("Lỗi kiểm tra đơn: " + (err.message || "Vui lòng thử lại."), "error");
+        }
+      } finally {
+        isCheckingOrder = false;
+        if (isManual && btn) {
+          btn.disabled = false;
+          btn.textContent = "🔄 Kiểm tra thanh toán ngay";
+        }
       }
     }
 
-    function closeCheckout() {
-      clearSimTimer();
-      document.getElementById("checkoutModal").classList.remove("active");
-    }
-
-    function startSimulatedPayment() {
-      const btn = document.getElementById("simPayBtn");
-      if (!btn || !activeOrder) return;
-
-      let seconds = 3;
-      btn.disabled = true;
-      btn.textContent = `⏳ Đang xác nhận chuyển khoản... (${seconds}s)`;
-
-      clearSimTimer();
-      simTimer = setInterval(() => {
-        seconds -= 1;
-        if (seconds > 0) {
-          btn.textContent = `⏳ Đang xác nhận chuyển khoản... (${seconds}s)`;
-          return;
-        }
-        clearSimTimer();
-        completeOrderAndIssueKeys();
-      }, 1000);
-    }
-
-    function completeOrderAndIssueKeys() {
+    function completeRealOrder(rawLicenseKey) {
       if (!activeOrder) return;
 
       const now = new Date().toLocaleString("vi-VN");
-      const issued = [];
+      const keysList = String(rawLicenseKey).split(",").map((k) => k.trim()).filter(Boolean);
+      const hwids = activeOrder.hwids || [];
+      const firstItem = (activeOrder.items && activeOrder.items[0]) || {};
 
-      for (const entry of activeOrder.items) {
-        for (let i = 0; i < entry.qty; i++) {
-          issued.push({
-            id: `${activeOrder.orderCode}-${issued.length + 1}`,
-            orderCode: activeOrder.orderCode,
-            productId: entry.product.id,
-            productName: entry.product.name,
-            key: generateLicenseKey(entry.product.keyPrefix || "FFVN"),
-            downloadUrl: entry.product.downloadUrl || CFG.DOWNLOAD_URL || "#",
-            createdAt: now
-          });
-        }
-      }
+      const issued = keysList.map((key, idx) => {
+        const slot = (activeOrder.slots && activeOrder.slots[idx]) || null;
+        return {
+          id: `${activeOrder.orderCode}-${idx + 1}`,
+          orderCode: activeOrder.orderCode,
+          productId: (slot && slot.productId) || firstItem.id || "fixfontvn",
+          productName: (slot && slot.productName) || firstItem.name || "FixFontVN",
+          hwid: hwids[idx] || hwids[0] || "",
+          key,
+          downloadUrl: (slot && slot.downloadUrl) || firstItem.downloadUrl || CFG.DOWNLOAD_URL || "#",
+          createdAt: now
+        };
+      });
 
       const existingKeys = readJson(STORAGE_KEYS.KEYS, []);
-      writeJson(STORAGE_KEYS.KEYS, [...issued, ...existingKeys]);
+      const filteredExisting = existingKeys.filter((x) => x.orderCode !== activeOrder.orderCode);
+      writeJson(STORAGE_KEYS.KEYS, [...issued, ...filteredExisting]);
 
+      localStorage.removeItem(STORAGE_KEYS.PENDING);
       cart = [];
       saveCart();
       renderKeyVault();
@@ -2006,13 +2270,13 @@
         <div class="success-banner">
           <div class="success-icon">✓</div>
           <h4 style="font-size: 1.15rem; margin-bottom: 4px;">Đã xác nhận đơn #${escapeHtml(activeOrder.orderCode)}</h4>
-          <p style="font-size: 0.9rem; color: var(--text-secondary);">Hệ thống đã cấp ${issued.length} Key bản quyền và tự động lưu vào <strong>Kho Key của tôi</strong>.</p>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);">Hệ thống đã tự động cấp ${issued.length} Key bản quyền và lưu vào <strong>Kho Key của tôi</strong>.</p>
         </div>
 
         <div style="margin-bottom: 16px;">
           ${issued.map((item) => `
             <div class="issued-key-item">
-              <div class="issued-key-name">${escapeHtml(item.productName)}</div>
+              <div class="issued-key-name">${escapeHtml(item.productName)}${item.hwid ? ` — Mã máy: <code>${escapeHtml(item.hwid)}</code>` : ""}</div>
               <div class="key-code-box" style="margin-bottom: 10px;">${escapeHtml(item.key)}</div>
               <div class="key-actions">
                 <button type="button" class="btn btn-soft btn-sm" onclick="copyText('${escapeHtml(item.key)}', 'Đã copy Key!')">📋 Copy Key</button>
@@ -2022,12 +2286,31 @@
           `).join("")}
         </div>
 
+        <div class="info-box" style="margin-bottom: 14px;">
+          <strong>Bước kích hoạt cuối:</strong> Mở AutoCAD → gõ lệnh <strong><code>FFKEY</code></strong> → dán Key trên vào ô kích hoạt để mở khóa vĩnh viễn.
+        </div>
+
         <button type="button" class="btn btn-primary" style="width: 100%;" onclick="goToKeyVault()">
           🔑 Đi tới Kho Key của tôi
         </button>
       `;
 
-      showToast("Thanh toán thành công! Đã cấp Key vào Kho Key.", "success");
+      showToast("Thanh toán thành công! Đã cấp Key bản quyền.", "success");
+    }
+
+    function resumePendingOrder() {
+      const pending = readJson(STORAGE_KEYS.PENDING, null);
+      if (!pending || !pending.orderCode) return;
+      activeOrder = pending;
+      renderQrPaymentStep();
+      document.getElementById("checkoutModal").classList.add("active");
+      startOrderPolling();
+      checkOrderNow(false);
+    }
+
+    function clearPendingOrder() {
+      localStorage.removeItem(STORAGE_KEYS.PENDING);
+      renderKeyVault();
     }
 
     function goToKeyVault() {
@@ -2041,21 +2324,35 @@
     // =========================================================================
     function renderKeyVault() {
       const keys = readJson(STORAGE_KEYS.KEYS, []);
+      const pending = readJson(STORAGE_KEYS.PENDING, null);
       document.getElementById("navKeyCount").textContent = keys.length;
+
+      const pendingHtml = pending && pending.orderCode ? `
+        <div class="pending-banner">
+          <div>
+            <strong>⏳ Bạn có đơn hàng #${escapeHtml(pending.orderCode)} đang chờ xác nhận</strong>
+            <div style="font-size: 0.82rem; opacity: 0.9;">Mã máy: ${escapeHtml((pending.hwids || []).join(", "))} • Số tiền: ${formatVND(pending.total)}</div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="resumePendingOrder()">Mở mã VietQR / Nhận Key</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearPendingOrder()">Hủy đơn chờ</button>
+          </div>
+        </div>
+      ` : "";
 
       const container = document.getElementById("keyVaultContainer");
       if (!keys.length) {
-        container.innerHTML = `
+        container.innerHTML = pendingHtml + `
           <div class="vault-empty">
             <h3>Bạn chưa có Key bản quyền nào</h3>
-            <p style="margin-bottom: 16px;">Chọn mua một sản phẩm bên trên và bấm "Giả lập đã chuyển khoản (Test 3s)" để nhận Key ngay.</p>
+            <p style="margin-bottom: 16px;">Chọn mua sản phẩm bên trên, nhập Mã máy từ lệnh <code>FFKEY</code> và thanh toán VietQR để nhận Key tự động.</p>
             <a href="#products" class="btn btn-primary btn-sm">Xem sản phẩm</a>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = `
+      container.innerHTML = pendingHtml + `
         <div class="vault-grid">
           ${keys.map((item) => `
             <div class="key-card">
@@ -2063,7 +2360,11 @@
                 <div class="key-product">${escapeHtml(item.productName)}</div>
                 <span class="key-status">Đã cấp bản quyền</span>
               </div>
-              <div class="key-meta">Mã đơn: <strong>#${escapeHtml(item.orderCode)}</strong> • ${escapeHtml(item.createdAt)}</div>
+              <div class="key-meta">
+                Mã đơn: <strong>#${escapeHtml(item.orderCode)}</strong>
+                ${item.hwid ? ` • Mã máy: <strong>${escapeHtml(item.hwid)}</strong>` : ""}
+                • ${escapeHtml(item.createdAt)}
+              </div>
               <div class="key-code-box">${escapeHtml(item.key)}</div>
               <div class="key-actions">
                 <button type="button" class="btn btn-soft btn-sm" onclick="copyText('${escapeHtml(item.key)}', 'Đã copy Key: ${escapeHtml(item.key)}')">📋 Copy Key</button>
