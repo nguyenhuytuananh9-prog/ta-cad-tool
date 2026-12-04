@@ -19,7 +19,7 @@ window.SHOP_CONFIG = {
   BANK_ID: "MB",
 
   // Số tài khoản ngân hàng của bạn
-  ACCOUNT_NO: "4089 0410 9501 0955",
+  ACCOUNT_NO: "0359018597",
 
   // Tên chủ tài khoản (nên viết HOA, KHÔNG DẤU đúng như trên thẻ/app ngân hàng)
   ACCOUNT_NAME: "NGUYEN HUY TUAN ANH",
