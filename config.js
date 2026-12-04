@@ -63,7 +63,7 @@ window.SHOP_CONFIG = {SUPABASE_URL: "https://cwoyinyzhaepijjqctzk.supabase.co",
       badge: "Phổ biến",
       price: 200000,                  // Giá bán (VNĐ, viết số liền không dấu chấm)
       originalPrice: 279000,          // Giá gốc gạch ngang (để 0 hoặc xóa nếu không muốn hiện)
-      soldCount: 128,                 // Số lượt đã mua khởi tạo (Admin tự chỉnh tại đây; web tự cộng +1 khi có đơn thanh toán thành công)
+      soldCount: 8,                 // Số lượt đã mua khởi tạo (Admin tự chỉnh tại đây; web tự cộng +1 khi có đơn thanh toán thành công)
       keyPrefix: "FFVN",             // Tiền tố Key bản quyền (VD: FFVN-XXXX-XXXX-XXXX)
       shortDesc: "Tự động quét font AutoCAD còn thiếu, giữ nguyên nét và khung tên gốc.",
       features: [
@@ -84,7 +84,7 @@ window.SHOP_CONFIG = {SUPABASE_URL: "https://cwoyinyzhaepijjqctzk.supabase.co",
       badge: "Tiết kiệm nhất",
       price: 379000,
       originalPrice: 599000,
-      soldCount: 64,                  // Số lượt đã mua khởi tạo (Admin tự chỉnh; web tự cộng +1 khi thanh toán thành công)
+      soldCount: 2,                  // Số lượt đã mua khởi tạo (Admin tự chỉnh; web tự cộng +1 khi thanh toán thành công)
       keyPrefix: "FFVN",
       shortDesc: "Dùng cho tối đa 2 máy tính (PC + Laptop), nhận miễn phí mọi bản cập nhật và font bổ sung theo yêu cầu.",
       features: [
