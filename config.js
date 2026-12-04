@@ -48,7 +48,7 @@ window.SHOP_CONFIG = {SUPABASE_URL: "https://cwoyinyzhaepijjqctzk.supabase.co",
       name: "FixFontVN — Gói Cơ Bản (1 Máy)",
       category: "AutoCAD Lisp",
       badge: "Phổ biến",
-      price: 2000,                  // Giá bán (VNĐ, viết số liền không dấu chấm)
+      price: 200000,                  // Giá bán (VNĐ, viết số liền không dấu chấm)
       originalPrice: 279000,          // Giá gốc gạch ngang (để 0 hoặc xóa nếu không muốn hiện)
       keyPrefix: "FFVN",             // Tiền tố Key bản quyền (VD: FFVN-XXXX-XXXX-XXXX)
       shortDesc: "Tự động quét font AutoCAD còn thiếu, giữ nguyên nét và khung tên gốc.",
