@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SVCAD Store — Công cụ AutoCAD chuẩn kỹ thuật</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #059669;
+      --accent-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --border: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.14);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ================= HEADER ================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 74px;
+      padding: 10px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-slogan {
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 320px;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .nav-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-soft);
+      border-color: #cbd5e1;
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: #dbeafe;
+    }
+
+    .btn-success {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      border-radius: 8px;
+    }
+
+    .btn-lg {
+      padding: 13px 24px;
+      font-size: 0.98rem;
+    }
+
+    .cart-btn {
+      position: relative;
+      padding: 9px 14px;
+    }
+
+    .cart-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* ================= HERO ================= */
+    .hero {
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 56px 0 46px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: 2.55rem;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 span {
+      color: var(--primary);
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      margin-bottom: 26px;
+      max-width: 590px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .trust-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .hero-preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .preview-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .preview-cmd {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      margin-bottom: 16px;
+    }
+
+    .preview-cmd .cmd-hl {
+      color: #60a5fa;
+      font-weight: 700;
+    }
+
+    .preview-cmd .cmd-ok {
+      color: #34d399;
+    }
+
+    .preview-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+
+    .preview-step {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .preview-step strong {
+      display: block;
+      color: var(--primary);
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+    }
+
+    /* ================= SECTIONS ================= */
+    .section {
+      padding: 58px 0;
+    }
+
+    .section-alt {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-top: 4px;
+    }
+
+    /* ================= PRODUCTS GRID ================= */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 22px;
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .product-card.featured {
+      border-color: var(--primary);
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.1);
+    }
+
+    .product-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .cat-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--surface-soft);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .hot-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .product-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .product-desc {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .price-current {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .price-old {
+      font-size: 0.92rem;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .features-list {
+      list-style: none;
+      margin-bottom: 22px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .features-list li {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .features-list li::before {
+      content: "✓";
+      color: var(--accent);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .product-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ================= STORY & FEATURES ================= */
+    .story-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .story-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 26px;
+      color: var(--text-secondary);
+    }
+
+    .story-box h3 {
+      font-size: 1.15rem;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .story-box p + p {
+      margin-top: 12px;
+    }
+
+    .feature-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .feature-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .feature-card h4 {
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* ================= KEY VAULT ================= */
+    .vault-empty {
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .vault-empty h3 {
+      color: var(--text);
+      margin-bottom: 8px;
+      font-size: 1.1rem;
+    }
+
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 18px;
+    }
+
+    .key-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .key-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .key-product {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .key-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .key-status {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .key-code-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--primary-hover);
+      text-align: center;
+      margin-bottom: 14px;
+      user-select: all;
+      word-break: break-all;
+    }
+
+    .key-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .key-actions > * {
+      flex: 1;
+    }
+
+    /* ================= CART DRAWER ================= */
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 900;
+    }
+
+    .drawer-overlay.active {
+      display: block;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      z-index: 910;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+    }
+
+    .cart-drawer.active {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-head h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .icon-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-close:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+    }
+
+    .cart-empty {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      margin-bottom: 12px;
+    }
+
+    .cart-item-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .cart-item-price {
+      font-size: 0.88rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .qty-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .remove-link {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .drawer-foot {
+      padding: 18px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .total-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 1rem;
+    }
+
+    .total-row strong {
+      font-size: 1.35rem;
+      color: var(--primary);
+    }
+
+    /* ================= MODALS ================= */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-head h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .order-summary {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    .order-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      color: var(--text-secondary);
+    }
+
+    .order-line.total {
+      border-top: 1px solid var(--border);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-weight: 800;
+      color: var(--text);
+      font-size: 0.98rem;
+    }
+
+    .qr-panel {
+      text-align: center;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .qr-panel img {
+      width: 220px;
+      max-width: 100%;
+      border-radius: 12px;
+      background: #fff;
+      padding: 8px;
+      border: 1px solid var(--border);
+      margin: 10px auto;
+      display: block;
+    }
+
+    .bank-info {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 0.86rem;
+      display: grid;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .bank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bank-row span {
+      color: var(--muted);
+    }
+
+    .copy-mini {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .success-banner {
+      text-align: center;
+      padding: 8px 0 14px;
+    }
+
+    .success-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 1.6rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .issued-key-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .issued-key-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    /* ================= AUTH MODAL ================= */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 5px;
+      border-radius: 11px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .otp-input {
+      text-align: center;
+      font-family: Consolas, monospace;
+      font-size: 1.35rem !important;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+    }
+
+    .step-pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .step-pill {
+      flex: 1;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+
+    .step-pill.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .step-pill.done {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .info-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-hover);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+    }
+
+    .auth-note {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ================= FLOATING CONTACT ================= */
+    .floating-contact {
+      position: fixed;
+      right: 20px;
+      bottom: 22px;
+      z-index: 800;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .float-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 16px;
+      border-radius: 99px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .float-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.24);
+    }
+
+    .float-zalo {
+      background: #0068ff;
+    }
+
+    .float-fb {
+      background: #1877f2;
+    }
+
+    /* ================= FOOTER ================= */
+    .site-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 36px 0;
+      margin-top: 20px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary);
+    }
+
+    /* ================= TOAST ================= */
+    .toast-wrap {
+      position: fixed;
+      top: 86px;
+      right: 20px;
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .toast.success {
+      background: #059669;
+    }
+
+    .toast.error {
+      background: #dc2626;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 900px) {
+      .hero-grid,
+      .story-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .main-nav {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 {
+        font-size: 1.9rem;
+      }
+
+      .brand-slogan {
+        display: none;
+      }
+
+      .trust-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .product-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .floating-contact {
+        right: 14px;
+        bottom: 14px;
+      }
+
+      .float-btn span {
+        display: none;
+      }
+
+      .float-btn {
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= HEADER ================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3L3 8l9 5 9-5-9-5z"/>
+            <path d="M3 14l9 5 9-5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name" id="headerBrandName">SVCAD Store</div>
+          <div class="brand-slogan" id="headerSlogan">Công cụ AutoCAD chuẩn kỹ thuật</div>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="#products" class="nav-link">Sản phẩm</a>
+        <a href="#story" class="nav-link">Câu chuyện</a>
+        <a href="#my-keys" class="nav-link">
+          Kho Key của tôi
+          <span class="nav-pill" id="navKeyCount">0</span>
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline cart-btn" onclick="openCart()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+          </svg>
+          <span>Giỏ hàng</span>
+          <span class="cart-badge" id="cartCount">0</span>
+        </button>
+
+        <div id="authArea">
+          <button type="button" class="btn btn-primary" onclick="openAuthModal('login')">Đăng nhập / Đăng ký</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">🛠️ Tool AutoCAD tự viết bởi sinh viên ngành Xây dựng</div>
+        <h1>Hết lỗi font AutoCAD trong 1 lệnh.<br><span>Giữ nguyên 100% nét gốc.</span></h1>
+        <p class="hero-sub">
+          Không ép chữ sang Arial, không bị "chữ ốm chữ béo", không lệch khung tên.
+          Gõ <strong>FFVN</strong> → Tự quét font thiếu → Tự cài vào máy → Bản vẽ hiển thị chuẩn ngay lập tức.
+        </p>
+        <div class="hero-actions">
+          <a href="#products" class="btn btn-primary btn-lg">🛒 Chọn mua sản phẩm</a>
+          <a href="#" id="heroDownloadBtn" target="_blank" rel="noopener" class="btn btn-outline btn-lg">⬇️ Tải bộ cài (.zip)</a>
+        </div>
+        <div class="trust-strip">
+          <div class="trust-item"><span class="trust-icon">✓</span> Cấp Key tự động sau 3 giây</div>
+          <div class="trust-item"><span class="trust-icon">✓</span> Giữ nguyên 100% nét mảnh SHX</div>
+          <div class="trust-item"><span class="trust-icon">✓</span> Cài đặt không cần quyền Admin</div>
+          <div class="trust-item"><span class="trust-icon">✓</span> Hỗ trợ kỹ thuật qua Zalo 1-1</div>
+        </div>
+      </div>
+
+      <div class="hero-preview-card">
+        <div class="preview-head">
+          <strong style="font-size: 0.98rem;">Quy trình xử lý trong AutoCAD</strong>
+          <span class="preview-tag">AutoCAD 2015–2026</span>
+        </div>
+        <div class="preview-cmd">
+          Command: <span class="cmd-hl">FFVN</span><br>
+          [FixFontVN] Dang quet TextStyle trong ban ve...<br>
+          [FixFontVN] Phat hien thieu: .VnAvant.shx, VNSimli.shx<br>
+          <span class="cmd-ok">✓ Da cai dat tu kho font &amp; Reload ban ve thanh cong!</span>
+        </div>
+        <div class="preview-steps">
+          <div class="preview-step"><strong>1. Mua Key</strong>Thanh toán VietQR</div>
+          <div class="preview-step"><strong>2. Nhận Key</strong>Tự động lưu Kho Key</div>
+          <div class="preview-step"><strong>3. Gõ FFVN</strong>Fix font toàn bộ</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRODUCTS ================= -->
+  <section class="section" id="products">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Gian hàng phần mềm</span>
+          <h2 class="section-title">Danh sách sản phẩm</h2>
+          <p class="section-desc">Thanh toán VietQR nhanh gọn, hệ thống tự động cấp Key bản quyền và lưu vào Kho Key của bạn.</p>
+        </div>
+        <a href="#my-keys" class="btn btn-soft">🔑 Xem Kho Key của tôi</a>
+      </div>
+
+      <div class="products-grid" id="productsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= STORY & FEATURES ================= -->
+  <section class="section section-alt" id="story">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Giới thiệu tác giả</span>
+          <h2 class="section-title">Câu chuyện nhỏ đằng sau bộ Lisp này</h2>
+        </div>
+      </div>
+
+      <div class="story-layout">
+        <div class="story-box">
+          <h3>Từ nỗi khổ làm đồ án đến công cụ FixFontVN</h3>
+          <p>Chào anh em, mình là sinh viên ngành Kỹ thuật Xây dựng. Trong lúc làm đồ án, mình tải rất nhiều bản vẽ mẫu trên mạng về tham khảo nhưng mở lên toàn bị lỗi font loằng ngoằng.</p>
+          <p>Thử nhiều Lisp chuyển mã cũ thì chữ lại bị ép sang Arial hoặc dính lỗi "chữ ốm chữ béo", tràn hết ra ngoài bảng thống kê. Nên mình tự mày mò viết <strong>FixFontVN</strong>: không đụng vào mã chữ gốc, chỉ quét đúng font bị thiếu, tự cài vào máy không cần quyền Admin và tự làm mới bản vẽ luôn.</p>
+          <p>Mình để giá mềm bằng một ly trà sữa coi như chi phí ủng hộ để mình có động lực học thêm, viết tiếp các bộ <strong>QuickDimPro, Thống kê, Quy hoạch</strong>. Anh em dùng gặp bản vẽ lỗi lạ cứ nhắn Zalo mình hỗ trợ fix miễn phí để mình học hỏi thêm nhé!</p>
+        </div>
+
+        <div class="feature-stack">
+          <div class="feature-card">
+            <h4>🎯 Quét &amp; Cài đặt font tự động</h4>
+            <p>Đọc toàn bộ bảng Style trong bản vẽ, tìm đúng file .shx / .ttf bị thiếu từ kho font đi kèm và cài sẵn vào hệ thống.</p>
+          </div>
+          <div class="feature-card">
+            <h4>✨ Giữ nguyên 100% nét mảnh SHX</h4>
+            <p>Không chuyển mã lung tung, bảo toàn Width Factor, chiều cao chữ và bố cục khung tên, bảng thống kê gốc.</p>
+          </div>
+          <div class="feature-card">
+            <h4>⚡ An toàn, không cần quyền Admin</h4>
+            <p>Cài đặt vào thư mục User, tự động nối Support Path cho AutoCAD và Reload bản vẽ chỉ bằng 1 phím Enter.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MY KEY VAULT ================= -->
+  <section class="section" id="my-keys">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Bản quyền đã mua</span>
+          <h2 class="section-title">Kho Key của tôi</h2>
+          <p class="section-desc">Key bản quyền điện tử dạng Windows được cấp tự động sau khi thanh toán và lưu ngay trên trình duyệt của bạn.</p>
+        </div>
+      </div>
+
+      <div id="keyVaultContainer"></div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong id="footerBrandName" style="color: var(--text);">SVCAD Store</strong> — <span id="footerSlogan">Công cụ AutoCAD chuẩn kỹ thuật</span>
+      </div>
+      <div class="footer-links">
+        <a href="#" id="footerZalo" target="_blank" rel="noopener">Zalo: <span id="footerZaloText">0900000000</span></a>
+        <a href="#" id="footerEmail">Email: <span id="footerEmailText">hotro@svcadstore.vn</span></a>
+        <a href="#" id="footerFacebook" target="_blank" rel="noopener">Facebook</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= FLOATING CONTACT ================= -->
+  <div class="floating-contact" aria-label="Liên hệ nhanh">
+    <a href="#" id="floatZaloBtn" target="_blank" rel="noopener" class="float-btn float-zalo" title="Chat Zalo hỗ trợ">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2C6.48 2 2 6.03 2 11c0 2.75 1.38 5.21 3.55 6.86-.14 1.15-.63 2.52-1.36 3.51-.18.25 0 .6.31.56 1.65-.22 3.35-.86 4.46-1.49.96.26 1.98.4 3.04.4 5.52 0 10-4.03 10-9S17.52 2 12 2zm-3.2 12.1H5.9c-.35 0-.55-.38-.34-.67l2.58-3.54H6.1a.45.45 0 0 1 0-.9h2.9c.36 0 .56.4.34.69l-2.55 3.52h2.01a.45.45 0 0 1 0 .9zm4.42 0h-.85v-.45c-.3.34-.73.53-1.22.53-.96 0-1.69-.75-1.69-1.75s.73-1.75 1.69-1.75c.49 0 .92.19 1.22.52v-.44h.85v3.34zm2.18 0h-.88V9.25h.88v4.85zm2.49.08c-1.01 0-1.76-.74-1.76-1.75s.75-1.75 1.76-1.75 1.76.74 1.76 1.75-.75 1.75-1.76 1.75z"/>
+      </svg>
+      <span>Zalo hỗ trợ</span>
+    </a>
+    <a href="#" id="floatFbBtn" target="_blank" rel="noopener" class="float-btn float-fb" title="Nhắn tin Facebook">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.19 2.24.19v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99C18.34 21.13 22 16.99 22 12z"/>
+      </svg>
+      <span>Facebook</span>
+    </a>
+  </div>
+
+  <!-- ================= CART DRAWER ================= -->
+  <div class="drawer-overlay" id="cartOverlay" onclick="closeCart()"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Giỏ hàng">
+    <div class="drawer-head">
+      <h3>🛒 Giỏ hàng của bạn</h3>
+      <button type="button" class="icon-close" onclick="closeCart()" aria-label="Đóng giỏ hàng">&times;</button>
+    </div>
+    <div class="drawer-body" id="cartBody"></div>
+    <div class="drawer-foot">
+      <div class="total-row">
+        <span>Tổng thanh toán</span>
+        <strong id="cartTotal">0đ</strong>
+      </div>
+      <button type="button" class="btn btn-primary" id="checkoutBtn" style="width: 100%;" onclick="openCheckout()">
+        Thanh toán VietQR
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= VIETQR CHECKOUT MODAL ================= -->
+  <div class="modal-overlay" id="checkoutModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="checkoutTitle">Thanh toán VietQR</h3>
+        <button type="button" class="icon-close" onclick="closeCheckout()" aria-label="Đóng">&times;</button>
+      </div>
+      <div id="checkoutBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= ACCOUNT MODAL ================= -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="authModalTitle">Tài khoản thành viên</h3>
+        <button type="button" class="icon-close" onclick="closeAuthModal()" aria-label="Đóng">&times;</button>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Đăng nhập</button>
+        <button type="button" class="auth-tab" data-tab="register" onclick="switchAuthTab('register')">Đăng ký</button>
+        <button type="button" class="auth-tab" data-tab="forgot" onclick="switchAuthTab('forgot')">Quên mật khẩu</button>
+      </div>
+
+      <!-- TAB: ĐĂNG NHẬP -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required placeholder="nhapemail@gmail.com">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Mật khẩu</label>
+          <input type="password" id="loginPassword" required placeholder="Nhập mật khẩu...">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Đăng nhập</button>
+        <p class="auth-note">
+          Quên mật khẩu? <a href="#" style="color: var(--primary); font-weight: 600;" onclick="event.preventDefault(); switchAuthTab('forgot')">Khôi phục ngay</a>
+        </p>
+      </form>
+
+      <!-- TAB: ĐĂNG KÝ -->
+      <form id="registerForm" style="display: none;" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label for="regName">Họ và tên</label>
+          <input type="text" id="regName" required placeholder="Ví dụ: Nguyễn Văn A">
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" required placeholder="nhapemail@gmail.com">
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Mật khẩu (tối thiểu 6 ký tự)</label>
+          <input type="password" id="regPassword" minlength="6" required placeholder="Tạo mật khẩu...">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Tạo tài khoản</button>
+      </form>
+
+      <!-- TAB: QUÊN MẬT KHẨU (3 BƯỚC) -->
+      <div id="forgotFlow" style="display: none;">
+        <div class="step-pills">
+          <div class="step-pill active" id="fpStepPill1">1. Nhập Email</div>
+          <div class="step-pill" id="fpStepPill2">2. Mã 6 số</div>
+          <div class="step-pill" id="fpStepPill3">3. Mật khẩu mới</div>
+        </div>
+
+        <!-- Bước 1 -->
+        <form id="forgotStep1" onsubmit="handleForgotSendOtp(event)">
+          <div class="form-group">
+            <label for="forgotEmail">Email đã đăng ký</label>
+            <input type="email" id="forgotEmail" required placeholder="nhapemail@gmail.com">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Gửi mã xác nhận 6 số</button>
+        </form>
+
+        <!-- Bước 2 -->
+        <form id="forgotStep2" style="display: none;" onsubmit="handleForgotVerifyOtp(event)">
+          <div class="info-box" id="otpDemoHint"></div>
+          <div class="form-group">
+            <label for="forgotOtp">Nhập mã xác nhận 6 số</label>
+            <input type="text" id="forgotOtp" class="otp-input" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" required placeholder="000000">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 8px;">Xác nhận mã</button>
+          <button type="button" class="btn btn-outline" style="width: 100%;" onclick="resendForgotOtp()">Gửi lại mã khác</button>
+        </form>
+
+        <!-- Bước 3 -->
+        <form id="forgotStep3" style="display: none;" onsubmit="handleForgotResetPassword(event)">
+          <div class="form-group">
+            <label for="forgotNewPass">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+            <input type="password" id="forgotNewPass" minlength="6" required placeholder="Nhập mật khẩu mới...">
+          </div>
+          <div class="form-group">
+            <label for="forgotConfirmPass">Nhập lại mật khẩu mới</label>
+            <input type="password" id="forgotConfirmPass" minlength="6" required placeholder="Xác nhận mật khẩu mới...">
+          </div>
+          <button type="submit" class="btn btn-success" style="width: 100%;">Đặt lại mật khẩu</button>
+        </form>
+      </div>
+
+      <p class="auth-note">Giao diện tài khoản đã cấu trúc sẵn lớp <code>AuthService</code> để gắn Supabase Auth ở bước tiếp theo.</p>
+    </div>
+  </div>
+
+  <!-- ================= TOAST ================= -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="config.js"></script>
+  <script>
+    // =========================================================================
+    // CẤU HÌNH MẶC ĐỊNH (Dùng khi không tìm thấy config.js)
+    // =========================================================================
+    const CFG = Object.assign({
+      TEN_WEB: "SVCAD Store",
+      SLOGAN: "Công cụ AutoCAD chuẩn kỹ thuật cho sinh viên & kỹ sư Xây dựng",
+      BANK_ID: "MB",
+      ACCOUNT_NO: "0123456789",
+      ACCOUNT_NAME: "NGUYEN HUY TUAN ANH",
+      ZALO_PHONE: "0900000000",
+      FACEBOOK_URL: "https://facebook.com",
+      EMAIL_HO_TRO: "hotro@svcadstore.vn",
+      DOWNLOAD_URL: "#",
+      PRODUCTS: []
+    }, window.SHOP_CONFIG || {});
+
+    const STORAGE_KEYS = {
+      CART: "svcad_cart_v1",
+      KEYS: "svcad_keys_v1",
+      USERS: "svcad_users_v1",
+      SESSION: "svcad_session_v1"
+    };
+
+    // =========================================================================
+    // TIỆN ÍCH CHUNG
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatVND(amount) {
+      return Number(amount || 0).toLocaleString("vi-VN") + "đ";
+    }
+
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // Ignore storage quota issues in restricted modes
+      }
+    }
+
+    function showToast(message, type = "") {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`.trim();
+      el.textContent = message;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    function copyText(text, label = "Đã sao chép!") {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(label, "success"))
+          .catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(label, "success");
+      } catch {
+        showToast("Không thể tự copy, hãy bôi đen thủ công.", "error");
+      }
+      ta.remove();
+    }
+
+    // =========================================================================
+    // KHỞI TẠO THÔNG TIN TỪ CONFIG.JS
+    // =========================================================================
+    function applySiteConfig() {
+      document.title = `${CFG.TEN_WEB} — ${CFG.SLOGAN}`;
+      document.getElementById("headerBrandName").textContent = CFG.TEN_WEB;
+      document.getElementById("headerSlogan").textContent = CFG.SLOGAN;
+      document.getElementById("footerBrandName").textContent = CFG.TEN_WEB;
+      document.getElementById("footerSlogan").textContent = CFG.SLOGAN;
+
+      const zaloUrl = `https://zalo.me/${encodeURIComponent(CFG.ZALO_PHONE)}`;
+      document.getElementById("heroDownloadBtn").href = CFG.DOWNLOAD_URL || "#";
+      document.getElementById("floatZaloBtn").href = zaloUrl;
+      document.getElementById("floatFbBtn").href = CFG.FACEBOOK_URL || "#";
+      document.getElementById("footerZalo").href = zaloUrl;
+      document.getElementById("footerZaloText").textContent = CFG.ZALO_PHONE;
+      document.getElementById("footerEmail").href = `mailto:${CFG.EMAIL_HO_TRO}`;
+      document.getElementById("footerEmailText").textContent = CFG.EMAIL_HO_TRO;
+      document.getElementById("footerFacebook").href = CFG.FACEBOOK_URL || "#";
+    }
+
+    // =========================================================================
+    // HIỂN THỊ SẢN PHẨM
+    // =========================================================================
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const products = Array.isArray(CFG.PRODUCTS) ? CFG.PRODUCTS : [];
+
+      if (!products.length) {
+        grid.innerHTML = `<div class="vault-empty"><h3>Chưa có sản phẩm trong config.js</h3><p>Hãy mở file <code>config.js</code> để thêm sản phẩm vào danh sách <code>PRODUCTS</code>.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = products.map((p) => {
+        const hasDiscount = Number(p.originalPrice) > Number(p.price);
+        const featuresHtml = (p.features || []).map((f) => `<li>${escapeHtml(f)}</li>`).join("");
+        return `
+          <article class="product-card ${p.featured ? "featured" : ""}">
+            <div>
+              <div class="product-top">
+                <span class="cat-tag">${escapeHtml(p.category || "AutoCAD Lisp")}</span>
+                ${p.badge ? `<span class="hot-badge">${escapeHtml(p.badge)}</span>` : ""}
+              </div>
+              <h3 class="product-title">${escapeHtml(p.name)}</h3>
+              <p class="product-desc">${escapeHtml(p.shortDesc || "")}</p>
+              <div class="price-row">
+                <span class="price-current">${formatVND(p.price)}</span>
+                ${hasDiscount ? `<span class="price-old">${formatVND(p.originalPrice)}</span>` : ""}
+              </div>
+              <ul class="features-list">${featuresHtml}</ul>
+            </div>
+            <div class="product-actions">
+              <button type="button" class="btn btn-outline" onclick="addToCart('${escapeHtml(p.id)}', false)">+ Thêm vào giỏ</button>
+              <button type="button" class="btn btn-primary" onclick="addToCart('${escapeHtml(p.id)}', true)">Mua ngay</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // GIỎ HÀNG (SLIDE-OVER DRAWER)
+    // =========================================================================
+    let cart = readJson(STORAGE_KEYS.CART, []);
+
+    function saveCart() {
+      writeJson(STORAGE_KEYS.CART, cart);
+      renderCart();
+    }
+
+    function findProduct(productId) {
+      return (CFG.PRODUCTS || []).find((p) => p.id === productId);
+    }
+
+    function addToCart(productId, openImmediately) {
+      const product = findProduct(productId);
+      if (!product) return;
+
+      const existing = cart.find((item) => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: product.id, qty: 1 });
+      }
+
+      saveCart();
+      showToast(`Đã thêm "${product.name}" vào giỏ hàng`, "success");
+      if (openImmediately) openCart();
+    }
+
+    function updateCartQty(productId, delta) {
+      const item = cart.find((x) => x.id === productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter((x) => x.id !== productId);
+      }
+      saveCart();
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter((x) => x.id !== productId);
+      saveCart();
+    }
+
+    function getCartDetails() {
+      const items = [];
+      let total = 0;
+      let count = 0;
+
+      for (const entry of cart) {
+        const p = findProduct(entry.id);
+        if (!p) continue;
+        const qty = Math.max(1, Number(entry.qty) || 1);
+        const subtotal = Number(p.price) * qty;
+        total += subtotal;
+        count += qty;
+        items.push({ product: p, qty, subtotal });
+      }
+      return { items, total, count };
+    }
+
+    function renderCart() {
+      const { items, total, count } = getCartDetails();
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = formatVND(total);
+      document.getElementById("checkoutBtn").disabled = items.length === 0;
+
+      const body = document.getElementById("cartBody");
+      if (!items.length) {
+        body.innerHTML = `
+          <div class="cart-empty">
+            <p style="font-size: 2rem; margin-bottom: 8px;">🛒</p>
+            <p><strong>Giỏ hàng đang trống</strong></p>
+            <p style="font-size: 0.88rem; margin-top: 6px;">Hãy chọn một sản phẩm AutoCAD để thêm vào giỏ nhé.</p>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = items.map(({ product, qty, subtotal }) => `
+        <div class="cart-item">
+          <div style="flex: 1; min-width: 0;">
+            <div class="cart-item-title">${escapeHtml(product.name)}</div>
+            <div class="cart-item-price">${formatVND(product.price)} × ${qty} = ${formatVND(subtotal)}</div>
+            <div class="qty-controls">
+              <button type="button" class="qty-btn" onclick="updateCartQty('${escapeHtml(product.id)}', -1)">−</button>
+              <span style="min-width: 24px; text-align: center; font-weight: 700; font-size: 0.9rem;">${qty}</span>
+              <button type="button" class="qty-btn" onclick="updateCartQty('${escapeHtml(product.id)}', 1)">+</button>
+            </div>
+          </div>
+          <div style="display: flex; align-items: flex-start;">
+            <button type="button" class="remove-link" onclick="removeFromCart('${escapeHtml(product.id)}')">Xóa</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openCart() {
+      document.getElementById("cartOverlay").classList.add("active");
+      document.getElementById("cartDrawer").classList.add("active");
+    }
+
+    function closeCart() {
+      document.getElementById("cartOverlay").classList.remove("active");
+      document.getElementById("cartDrawer").classList.remove("active");
+    }
+
+    // =========================================================================
+    // THANH TOÁN VIETQR TỰ ĐỘNG 3S & CẤP KEY KIỂU WINDOWS
+    // =========================================================================
+    let simTimer = null;
+    let activeOrder = null;
+
+    function randomOrderCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "SV";
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function generateLicenseKey(prefix = "FFVN") {
+      const cleanPrefix = String(prefix || "FFVN").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "FFVN";
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const group = () => {
+        let out = "";
+        for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+      };
+      return `${cleanPrefix}-${group()}-${group()}-${group()}`;
+    }
+
+    function openCheckout() {
+      const { items, total } = getCartDetails();
+      if (!items.length) {
+        showToast("Giỏ hàng đang trống!", "error");
+        return;
+      }
+
+      closeCart();
+      clearSimTimer();
+
+      const orderCode = randomOrderCode();
+      activeOrder = { orderCode, items, total };
+
+      const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(CFG.BANK_ID)}-${encodeURIComponent(CFG.ACCOUNT_NO)}-compact2.png?amount=${total}&addInfo=${encodeURIComponent(orderCode)}&accountName=${encodeURIComponent(CFG.ACCOUNT_NAME)}`;
+
+      document.getElementById("checkoutTitle").textContent = `Thanh toán đơn #${orderCode}`;
+      document.getElementById("checkoutBody").innerHTML = `
+        <div class="order-summary">
+          ${items.map((x) => `
+            <div class="order-line">
+              <span>${escapeHtml(x.product.name)} × ${x.qty}</span>
+              <strong>${formatVND(x.subtotal)}</strong>
+            </div>
+          `).join("")}
+          <div class="order-line total">
+            <span>Tổng chuyển khoản</span>
+            <span style="color: var(--primary);">${formatVND(total)}</span>
+          </div>
+        </div>
+
+        <div class="qr-panel">
+          <div style="font-weight: 700; font-size: 0.94rem; color: var(--text);">Quét mã VietQR bằng App Ngân hàng bất kỳ</div>
+          <img src="${qrUrl}" alt="Mã VietQR thanh toán ${escapeHtml(orderCode)}"
+               onerror="this.style.display='none'; document.getElementById('qrFallbackMsg').style.display='block';">
+          <div id="qrFallbackMsg" style="display: none; padding: 12px; color: var(--danger); font-size: 0.85rem;">
+            Không tải được ảnh VietQR (kiểm tra mạng hoặc BANK_ID / ACCOUNT_NO trong config.js). Bạn vẫn có thể chuyển khoản theo thông tin bên dưới hoặc test giả lập 3s.
+          </div>
+
+          <div class="bank-info">
+            <div class="bank-row"><span>Ngân hàng:</span><strong>${escapeHtml(CFG.BANK_ID)}</strong></div>
+            <div class="bank-row">
+              <span>Số tài khoản:</span>
+              <div>
+                <strong>${escapeHtml(CFG.ACCOUNT_NO)}</strong>
+                <button type="button" class="copy-mini" onclick="copyText('${escapeHtml(CFG.ACCOUNT_NO)}', 'Đã copy Số tài khoản!')">Copy</button>
+              </div>
+            </div>
+            <div class="bank-row"><span>Chủ tài khoản:</span><strong>${escapeHtml(CFG.ACCOUNT_NAME)}</strong></div>
+            <div class="bank-row"><span>Số tiền:</span><strong style="color: var(--primary);">${formatVND(total)}</strong></div>
+            <div class="bank-row">
+              <span>Nội dung CK:</span>
+              <div>
+                <strong style="color: var(--primary);">${escapeHtml(orderCode)}</strong>
+                <button type="button" class="copy-mini" onclick="copyText('${escapeHtml(orderCode)}', 'Đã copy Nội dung CK!')">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-success btn-lg" id="simPayBtn" style="width: 100%;" onclick="startSimulatedPayment()">
+          ⚡ Giả lập đã chuyển khoản (Test 3s)
+        </button>
+        <p class="auth-note">Không cần nhập Mã máy — Hệ thống tự cấp Key bản quyền và lưu vào Kho Key của bạn.</p>
+      `;
+
+      document.getElementById("checkoutModal").classList.add("active");
+    }
+
+    function clearSimTimer() {
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+      }
+    }
+
+    function closeCheckout() {
+      clearSimTimer();
+      document.getElementById("checkoutModal").classList.remove("active");
+    }
+
+    function startSimulatedPayment() {
+      const btn = document.getElementById("simPayBtn");
+      if (!btn || !activeOrder) return;
+
+      let seconds = 3;
+      btn.disabled = true;
+      btn.textContent = `⏳ Đang xác nhận chuyển khoản... (${seconds}s)`;
+
+      clearSimTimer();
+      simTimer = setInterval(() => {
+        seconds -= 1;
+        if (seconds > 0) {
+          btn.textContent = `⏳ Đang xác nhận chuyển khoản... (${seconds}s)`;
+          return;
+        }
+        clearSimTimer();
+        completeOrderAndIssueKeys();
+      }, 1000);
+    }
+
+    function completeOrderAndIssueKeys() {
+      if (!activeOrder) return;
+
+      const now = new Date().toLocaleString("vi-VN");
+      const issued = [];
+
+      for (const entry of activeOrder.items) {
+        for (let i = 0; i < entry.qty; i++) {
+          issued.push({
+            id: `${activeOrder.orderCode}-${issued.length + 1}`,
+            orderCode: activeOrder.orderCode,
+            productId: entry.product.id,
+            productName: entry.product.name,
+            key: generateLicenseKey(entry.product.keyPrefix || "FFVN"),
+            downloadUrl: entry.product.downloadUrl || CFG.DOWNLOAD_URL || "#",
+            createdAt: now
+          });
+        }
+      }
+
+      const existingKeys = readJson(STORAGE_KEYS.KEYS, []);
+      writeJson(STORAGE_KEYS.KEYS, [...issued, ...existingKeys]);
+
+      cart = [];
+      saveCart();
+      renderKeyVault();
+
+      document.getElementById("checkoutTitle").textContent = "Thanh toán thành công!";
+      document.getElementById("checkoutBody").innerHTML = `
+        <div class="success-banner">
+          <div class="success-icon">✓</div>
+          <h4 style="font-size: 1.15rem; margin-bottom: 4px;">Đã xác nhận đơn #${escapeHtml(activeOrder.orderCode)}</h4>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);">Hệ thống đã cấp ${issued.length} Key bản quyền và tự động lưu vào <strong>Kho Key của tôi</strong>.</p>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          ${issued.map((item) => `
+            <div class="issued-key-item">
+              <div class="issued-key-name">${escapeHtml(item.productName)}</div>
+              <div class="key-code-box" style="margin-bottom: 10px;">${escapeHtml(item.key)}</div>
+              <div class="key-actions">
+                <button type="button" class="btn btn-soft btn-sm" onclick="copyText('${escapeHtml(item.key)}', 'Đã copy Key!')">📋 Copy Key</button>
+                <a href="${escapeHtml(item.downloadUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">⬇️ Tải file</a>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <button type="button" class="btn btn-primary" style="width: 100%;" onclick="goToKeyVault()">
+          🔑 Đi tới Kho Key của tôi
+        </button>
+      `;
+
+      showToast("Thanh toán thành công! Đã cấp Key vào Kho Key.", "success");
+    }
+
+    function goToKeyVault() {
+      closeCheckout();
+      const target = document.getElementById("my-keys");
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // KHO KEY CỦA TÔI (LOCALSTORAGE)
+    // =========================================================================
+    function renderKeyVault() {
+      const keys = readJson(STORAGE_KEYS.KEYS, []);
+      document.getElementById("navKeyCount").textContent = keys.length;
+
+      const container = document.getElementById("keyVaultContainer");
+      if (!keys.length) {
+        container.innerHTML = `
+          <div class="vault-empty">
+            <h3>Bạn chưa có Key bản quyền nào</h3>
+            <p style="margin-bottom: 16px;">Chọn mua một sản phẩm bên trên và bấm "Giả lập đã chuyển khoản (Test 3s)" để nhận Key ngay.</p>
+            <a href="#products" class="btn btn-primary btn-sm">Xem sản phẩm</a>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="vault-grid">
+          ${keys.map((item) => `
+            <div class="key-card">
+              <div class="key-card-head">
+                <div class="key-product">${escapeHtml(item.productName)}</div>
+                <span class="key-status">Đã cấp bản quyền</span>
+              </div>
+              <div class="key-meta">Mã đơn: <strong>#${escapeHtml(item.orderCode)}</strong> • ${escapeHtml(item.createdAt)}</div>
+              <div class="key-code-box">${escapeHtml(item.key)}</div>
+              <div class="key-actions">
+                <button type="button" class="btn btn-soft btn-sm" onclick="copyText('${escapeHtml(item.key)}', 'Đã copy Key: ${escapeHtml(item.key)}')">📋 Copy Key</button>
+                <a href="${escapeHtml(item.downloadUrl || CFG.DOWNLOAD_URL || "#")}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">⬇️ Tải file</a>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TÀI KHOẢN: ĐĂNG KÝ / ĐĂNG NHẬP / QUÊN MẬT KHẨU (SẴN SÀNG GẮN SUPABASE AUTH)
+    // =========================================================================
+    let forgotState = { email: "", otp: "", verified: false };
+
+    const AuthService = {
+      getSession() {
+        return readJson(STORAGE_KEYS.SESSION, null);
+      },
+
+      async signIn(email, password) {
+        // TODO (Supabase Auth): Thay bằng:
+        // const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        const users = readJson(STORAGE_KEYS.USERS, []);
+        const normEmail = email.trim().toLowerCase();
+        const found = users.find((u) => u.email === normEmail && u.password === password);
+        if (!found) {
+          return { ok: false, error: "Email hoặc mật khẩu chưa đúng (hoặc tài khoản chưa đăng ký)." };
+        }
+        const session = { name: found.name, email: found.email };
+        writeJson(STORAGE_KEYS.SESSION, session);
+        return { ok: true, session };
+      },
+
+      async signUp(name, email, password) {
+        // TODO (Supabase Auth): Thay bằng:
+        // const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } });
+        const users = readJson(STORAGE_KEYS.USERS, []);
+        const normEmail = email.trim().toLowerCase();
+        if (users.some((u) => u.email === normEmail)) {
+          return { ok: false, error: "Email này đã được đăng ký trước đó." };
+        }
+        const newUser = { name: name.trim(), email: normEmail, password };
+        users.push(newUser);
+        writeJson(STORAGE_KEYS.USERS, users);
+        const session = { name: newUser.name, email: newUser.email };
+        writeJson(STORAGE_KEYS.SESSION, session);
+        return { ok: true, session };
+      },
+
+      async sendResetOtp(email) {
+        // TODO (Supabase Auth): Thay bằng:
+        // const { error } = await supabase.auth.resetPasswordForEmail(email);
+        const normEmail = email.trim().toLowerCase();
+        const otp = String(Math.floor(100000 + Math.random() * 900000));
+        return { ok: true, email: normEmail, demoOtp: otp };
+      },
+
+      async verifyResetOtp(email, token, expectedDemoOtp) {
+        // TODO (Supabase Auth): Thay bằng:
+        // const { error } = await supabase.auth.verifyOtp({ email, token, type: 'recovery' });
+        if (token.trim() !== expectedDemoOtp) {
+          return { ok: false, error: "Mã xác nhận 6 số không đúng. Vui lòng kiểm tra lại." };
+        }
+        return { ok: true };
+      },
+
+      async updatePassword(email, newPassword) {
+        // TODO (Supabase Auth): Thay bằng:
+        // const { error } = await supabase.auth.updateUser({ password: newPassword });
+        const users = readJson(STORAGE_KEYS.USERS, []);
+        const normEmail = email.trim().toLowerCase();
+        const idx = users.findIndex((u) => u.email === normEmail);
+        if (idx >= 0) {
+          users[idx].password = newPassword;
+        } else {
+          users.push({ name: normEmail.split("@")[0], email: normEmail, password: newPassword });
+        }
+        writeJson(STORAGE_KEYS.USERS, users);
+        return { ok: true };
+      },
+
+      signOut() {
+        // TODO (Supabase Auth): Gọi await supabase.auth.signOut();
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+      }
+    };
+
+    function renderAuthHeader() {
+      const session = AuthService.getSession();
+      const area = document.getElementById("authArea");
+      if (!session) {
+        area.innerHTML = `<button type="button" class="btn btn-primary" onclick="openAuthModal('login')">Đăng nhập / Đăng ký</button>`;
+        return;
+      }
+      area.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="user-chip" title="${escapeHtml(session.email)}">👤 ${escapeHtml(session.name)}</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+      `;
+    }
+
+    function openAuthModal(tab = "login") {
+      switchAuthTab(tab);
+      document.getElementById("authModal").classList.add("active");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("active");
+    }
+
+    function switchAuthTab(tab) {
+      document.querySelectorAll(".auth-tab").forEach((el) => {
+        el.classList.toggle("active", el.dataset.tab === tab);
+      });
+
+      document.getElementById("loginForm").style.display = tab === "login" ? "block" : "none";
+      document.getElementById("registerForm").style.display = tab === "register" ? "block" : "none";
+      document.getElementById("forgotFlow").style.display = tab === "forgot" ? "block" : "none";
+
+      const titles = {
+        login: "Đăng nhập tài khoản",
+        register: "Đăng ký tài khoản mới",
+        forgot: "Khôi phục mật khẩu"
+      };
+      document.getElementById("authModalTitle").textContent = titles[tab] || "Tài khoản";
+
+      if (tab === "forgot") {
+        setForgotStep(1);
+      }
+    }
+
+    function setForgotStep(step) {
+      document.getElementById("forgotStep1").style.display = step === 1 ? "block" : "none";
+      document.getElementById("forgotStep2").style.display = step === 2 ? "block" : "none";
+      document.getElementById("forgotStep3").style.display = step === 3 ? "block" : "none";
+
+      [1, 2, 3].forEach((n) => {
+        const pill = document.getElementById(`fpStepPill${n}`);
+        pill.classList.remove("active", "done");
+        if (n < step) pill.classList.add("done");
+        if (n === step) pill.classList.add("active");
+      });
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+      const res = await AuthService.signIn(email, password);
+      if (!res.ok) {
+        showToast(res.error, "error");
+        return;
+      }
+      renderAuthHeader();
+      closeAuthModal();
+      showToast(`Xin chào ${res.session.name}!`, "success");
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value;
+      const email = document.getElementById("regEmail").value;
+      const password = document.getElementById("regPassword").value;
+      const res = await AuthService.signUp(name, email, password);
+      if (!res.ok) {
+        showToast(res.error, "error");
+        return;
+      }
+      renderAuthHeader();
+      closeAuthModal();
+      showToast("Đăng ký tài khoản thành công!", "success");
+    }
+
+    async function handleForgotSendOtp(e) {
+      e.preventDefault();
+      const email = document.getElementById("forgotEmail").value;
+      const res = await AuthService.sendResetOtp(email);
+      forgotState = { email: res.email, otp: res.demoOtp, verified: false };
+      document.getElementById("otpDemoHint").innerHTML =
+        `Đã gửi mã xác nhận tới <strong>${escapeHtml(res.email)}</strong>.<br>` +
+        `Mã OTP dùng thử (khi chưa gắn Supabase): <strong style="font-size: 1rem; letter-spacing: 0.12em;">${escapeHtml(res.demoOtp)}</strong>`;
+      document.getElementById("forgotOtp").value = "";
+      setForgotStep(2);
+      showToast("Đã gửi mã xác nhận 6 số!", "success");
+    }
+
+    async function resendForgotOtp() {
+      if (!forgotState.email) {
+        setForgotStep(1);
+        return;
+      }
+      const res = await AuthService.sendResetOtp(forgotState.email);
+      forgotState.otp = res.demoOtp;
+      document.getElementById("otpDemoHint").innerHTML =
+        `Đã gửi lại mã mới tới <strong>${escapeHtml(res.email)}</strong>.<br>` +
+        `Mã OTP dùng thử (khi chưa gắn Supabase): <strong style="font-size: 1rem; letter-spacing: 0.12em;">${escapeHtml(res.demoOtp)}</strong>`;
+      showToast("Đã gửi lại mã xác nhận 6 số mới!", "success");
+    }
+
+    async function handleForgotVerifyOtp(e) {
+      e.preventDefault();
+      const otpInput = document.getElementById("forgotOtp").value;
+      const res = await AuthService.verifyResetOtp(forgotState.email, otpInput, forgotState.otp);
+      if (!res.ok) {
+        showToast(res.error, "error");
+        return;
+      }
+      forgotState.verified = true;
+      document.getElementById("forgotNewPass").value = "";
+      document.getElementById("forgotConfirmPass").value = "";
+      setForgotStep(3);
+      showToast("Xác thực mã thành công! Hãy nhập mật khẩu mới.", "success");
+    }
+
+    async function handleForgotResetPassword(e) {
+      e.preventDefault();
+      const pass1 = document.getElementById("forgotNewPass").value;
+      const pass2 = document.getElementById("forgotConfirmPass").value;
+      if (pass1 !== pass2) {
+        showToast("Mật khẩu xác nhận không khớp!", "error");
+        return;
+      }
+      await AuthService.updatePassword(forgotState.email, pass1);
+      document.getElementById("loginEmail").value = forgotState.email;
+      document.getElementById("loginPassword").value = "";
+      switchAuthTab("login");
+      showToast("Đặt lại mật khẩu thành công! Mời bạn đăng nhập.", "success");
+    }
+
+    function handleLogout() {
+      AuthService.signOut();
+      renderAuthHeader();
+      showToast("Đã đăng xuất tài khoản.");
+    }
+
+    // =========================================================================
+    // KHỞI CHẠY ỨNG DỤNG
+    // =========================================================================
+    applySiteConfig();
+    renderProducts();
+    renderCart();
+    renderKeyVault();
+    renderAuthHeader();
+  </script>
+</body>
+</html>

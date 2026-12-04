@@ -1,0 +1,102 @@
+// =============================================================================
+// TỆP CẤU HÌNH CỬA HÀNG - TA-CAD tool
+// Hướng dẫn: Bạn có thể mở file này bằng Notepad để sửa thông tin của mình.
+// Lưu ý giữ nguyên dấu ngoặc kép "..." và dấu phẩy , ở cuối mỗi dòng!
+// =============================================================================
+
+window.SHOP_CONFIG = {
+  // 1. THÔNG TIN THƯƠNG HIỆU WEBSITE
+  // Tên cửa hàng hiển thị trên Logo, tiêu đề tab trình duyệt và chân trang
+  TEN_WEB: "TA-CAD tool",
+
+  // Dòng mô tả ngắn hiển thị ngay dưới Logo
+  SLOGAN: "Công cụ AutoCAD chuẩn kỹ thuật cho sinh viên Kiến trúc Xây dựng",
+
+  // 2. THÔNG TIN NGÂN HÀNG NHẬN THANH TOÁN (TẠO MÃ VIETQR TỰ ĐỘNG)
+  // Mã ngân hàng viết tắt chuẩn VietQR:
+  // VD: "MB" (MBBank), "VCB" (Vietcombank), "TCB" (Techcombank),
+  //     "ACB", "BIDV", "ICB" (VietinBank), "TPB" (TPBank), "VPB" (VPBank)
+  BANK_ID: "MB",
+
+  // Số tài khoản ngân hàng của bạn
+  ACCOUNT_NO: "4089 0410 9501 0955",
+
+  // Tên chủ tài khoản (nên viết HOA, KHÔNG DẤU đúng như trên thẻ/app ngân hàng)
+  ACCOUNT_NAME: "NGUYEN HUY TUAN ANH",
+
+  // 3. THÔNG TIN LIÊN HỆ & HỖ TRỢ KHÁCH HÀNG
+  // Số điện thoại Zalo của bạn (dùng cho nút Zalo nổi góc dưới phải và footer)
+  ZALO_PHONE: "0359018597",
+
+  // Đường dẫn tới trang Facebook / Fanpage / Trang cá nhân của bạn
+  FACEBOOK_URL: "https://www.facebook.com/tuananh.nguuenhuy",
+
+  // Email hỗ trợ khách hàng
+  EMAIL_HO_TRO: "nguyenhuytuananh9@gmail.com",
+
+  // 4. LINK TẢI BỘ CÀI MẶC ĐỊNH
+  // Link Google Drive / MediaFire / OneDrive chứa file .zip bộ cài chung
+  // (Dùng cho nút Tải bộ cài ở đầu trang và các sản phẩm không đặt link riêng)
+  DOWNLOAD_URL: "./downloads/FixFontVN_v1.0.zip",
+
+  // 5. DANH SÁCH SẢN PHẨM HIỂN THỊ TRÊN CỬA HÀNG
+  // Mỗi sản phẩm nằm trong một cặp ngoặc nhọn { ... } và cách nhau bằng dấu phẩy.
+  PRODUCTS: [
+    {
+      id: "fixfontvn-basic",
+      name: "FixFontVN — Gói Cơ Bản (1 Máy)",
+      category: "AutoCAD Lisp",
+      badge: "Phổ biến",
+      price: 200000,                  // Giá bán (VNĐ, viết số liền không dấu chấm)
+      originalPrice: 279000,          // Giá gốc gạch ngang (để 0 hoặc xóa nếu không muốn hiện)
+      keyPrefix: "FFVN",             // Tiền tố Key bản quyền (VD: FFVN-XXXX-XXXX-XXXX)
+      shortDesc: "Tự động quét font AutoCAD còn thiếu, giữ nguyên nét và khung tên gốc.",
+      features: [
+        "Kích hoạt vĩnh viễn cho 1 máy tính",
+        "Kèm kho font CAD Việt Nam thông dụng",
+        "Hỗ trợ AutoCAD 2015 – 2026",
+        "Không cần quyền Admin khi cài đặt"
+      ],
+      downloadUrl: "",               // Để trống "" sẽ tự lấy DOWNLOAD_URL ở mục 4
+      featured: false                // true = làm nổi bật viền xanh dương
+    },
+    {
+      id: "fixfontvn-pro",
+      name: "FixFontVN — Gói Ủng Hộ + Cập Nhật (2 Máy)",
+      category: "AutoCAD Lisp",
+      badge: "Tiết kiệm nhất",
+      price: 379000,
+      originalPrice: 599000,
+      keyPrefix: "FFVN",
+      shortDesc: "Dùng cho tối đa 2 máy tính (PC + Laptop), nhận miễn phí mọi bản cập nhật và font bổ sung theo yêu cầu.",
+      features: [
+        "Kích hoạt vĩnh viễn cho tối đa 2 máy",
+        "Cập nhật miễn phí các bản FixFontVN mới",
+        "Ưu tiên tặng bản dùng thử Dim nhanh & Thống kê",
+        "Hỗ trợ bổ sung font thiếu riêng theo bản vẽ"
+      ],
+      downloadUrl: "",
+      featured: true
+    }
+
+    // --- MẪU THÊM SẢN PHẨM MỚI (Bỏ dấu // ở đầu các dòng dưới khi muốn bán thêm tool mới) ---
+    // ,{
+    //   id: "quickdim-pro",
+    //   name: "QuickDimPro — Đo kích thước hàng loạt",
+    //   category: "AutoCAD Lisp",
+    //   badge: "Mới ra mắt",
+    //   price: 79000,
+    //   originalPrice: 120000,
+    //   keyPrefix: "QDIM",
+    //   shortDesc: "Bộ Lisp tự động Dim nhanh mặt bằng, dầm, cột, trục kiến trúc chỉ với 1 lần quét chọn.",
+    //   features: [
+    //     "Kích hoạt vĩnh viễn cho 1 máy tính",
+    //     "Tự căn khoảng cách đường Dim chuẩn TCVN",
+    //     "Hỗ trợ AutoCAD 2015 – 2026",
+    //     "Hỗ trợ cài đặt & hướng dẫn qua Zalo"
+    //   ],
+    //   downloadUrl: "https://drive.google.com/link-tai-quickdimpro",
+    //   featured: false
+    // }
+  ]
+};
