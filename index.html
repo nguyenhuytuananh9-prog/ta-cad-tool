@@ -1594,6 +1594,47 @@
       text-align: center;
     }
 
+    .forgot-inline-row {
+      margin-top: 6px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .forgot-inline-link {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .forgot-inline-link:hover {
+      text-decoration: underline;
+    }
+
+    .auth-error-box {
+      display: none;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .otp-resend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
     /* ================= FLOATING CONTACT ================= */
     .floating-contact {
       position: fixed;
@@ -2004,10 +2045,13 @@
         <div class="form-group">
           <label for="loginPassword">Mật khẩu</label>
           <input type="password" id="loginPassword" required placeholder="Nhập mật khẩu...">
+          <div class="forgot-inline-row">
+            <button type="button" class="forgot-inline-link" onclick="openForgotFromLogin()">Quên mật khẩu?</button>
+          </div>
         </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Đăng nhập</button>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width: 100%;">Đăng nhập</button>
         <p class="auth-note">
-          Quên mật khẩu? <a href="#" style="color: var(--primary); font-weight: 600;" onclick="event.preventDefault(); switchAuthTab('forgot')">Khôi phục ngay</a>
+          Chưa có tài khoản? <a href="#" style="color: var(--primary); font-weight: 600;" onclick="event.preventDefault(); switchAuthTab('register')">Đăng ký ngay</a>
         </p>
       </form>
 
@@ -2025,58 +2069,57 @@
           <label for="regPassword">Mật khẩu (tối thiểu 6 ký tự)</label>
           <input type="password" id="regPassword" minlength="6" required placeholder="Tạo mật khẩu...">
         </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Tạo tài khoản</button>
+        <button type="submit" class="btn btn-primary" id="registerSubmitBtn" style="width: 100%;">Tạo tài khoản</button>
       </form>
 
-      <!-- TAB: QUÊN MẬT KHẨU (3 BƯỚC) -->
+      <!-- TAB: QUÊN MẬT KHẨU (2 BƯỚC OTP SUPABASE AUTH) -->
       <div id="forgotFlow" style="display: none;">
         <div class="step-pills">
-          <div class="step-pill active" id="fpStepPill1">1. Nhập Email</div>
-          <div class="step-pill" id="fpStepPill2">2. Mã 6 số</div>
-          <div class="step-pill" id="fpStepPill3">3. Mật khẩu mới</div>
+          <div class="step-pill active" id="fpStepPill1">1. Gửi mã OTP</div>
+          <div class="step-pill" id="fpStepPill2">2. Xác nhận &amp; Đổi mật khẩu</div>
         </div>
 
-        <!-- Bước 1 -->
+        <div id="forgotErrorBox" class="auth-error-box"></div>
+
+        <!-- Bước 1: Gửi OTP -->
         <form id="forgotStep1" onsubmit="handleForgotSendOtp(event)">
           <div class="form-group">
             <label for="forgotEmail">Email đã đăng ký</label>
             <input type="email" id="forgotEmail" required placeholder="nhapemail@gmail.com">
           </div>
-          <button type="submit" class="btn btn-primary" style="width: 100%;">Gửi mã xác nhận 6 số</button>
+          <button type="submit" class="btn btn-primary" id="sendOtpBtn" style="width: 100%;">Gửi mã OTP</button>
+          <p class="auth-note">
+            Nhớ lại mật khẩu? <a href="#" style="color: var(--primary); font-weight: 600;" onclick="event.preventDefault(); switchAuthTab('login')">Quay lại đăng nhập</a>
+          </p>
         </form>
 
-        <!-- Bước 2 -->
-        <form id="forgotStep2" style="display: none;" onsubmit="handleForgotVerifyOtp(event)">
-          <div class="info-box" id="otpDemoHint"></div>
+        <!-- Bước 2: Xác nhận OTP & Đổi mật khẩu -->
+        <form id="forgotStep2" style="display: none;" onsubmit="handleForgotConfirmAndReset(event)">
+          <div class="info-box" id="otpSentHint"></div>
           <div class="form-group">
-            <label for="forgotOtp">Nhập mã xác nhận 6 số</label>
-            <input type="text" id="forgotOtp" class="otp-input" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" required placeholder="000000">
+            <label for="forgotOtp">Mã OTP (6 số)</label>
+            <input type="text" id="forgotOtp" class="otp-input" maxlength="6" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required placeholder="000000" oninput="onForgotOtpInput(this)">
           </div>
-          <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 8px;">Xác nhận mã</button>
-          <button type="button" class="btn btn-outline" style="width: 100%;" onclick="resendForgotOtp()">Gửi lại mã khác</button>
-        </form>
-
-        <!-- Bước 3 -->
-        <form id="forgotStep3" style="display: none;" onsubmit="handleForgotResetPassword(event)">
           <div class="form-group">
             <label for="forgotNewPass">Mật khẩu mới (tối thiểu 6 ký tự)</label>
             <input type="password" id="forgotNewPass" minlength="6" required placeholder="Nhập mật khẩu mới...">
           </div>
-          <div class="form-group">
-            <label for="forgotConfirmPass">Nhập lại mật khẩu mới</label>
-            <input type="password" id="forgotConfirmPass" minlength="6" required placeholder="Xác nhận mật khẩu mới...">
+          <button type="submit" class="btn btn-success" id="confirmResetBtn" style="width: 100%;">Đổi mật khẩu</button>
+          <div class="otp-resend-row">
+            <button type="button" class="btn btn-outline btn-sm" id="resendOtpBtn" onclick="resendForgotOtp()">Gửi lại mã OTP</button>
+            <a href="#" style="font-size: 0.82rem; color: var(--primary); font-weight: 600;" onclick="event.preventDefault(); clearForgotError(); setForgotStep(1);">Nhập lại email khác</a>
           </div>
-          <button type="submit" class="btn btn-success" style="width: 100%;">Đặt lại mật khẩu</button>
         </form>
       </div>
 
-      <p class="auth-note">Giao diện tài khoản đã cấu trúc sẵn lớp <code>AuthService</code> để gắn Supabase Auth ở bước tiếp theo.</p>
+      <p class="auth-note">Tài khoản và khôi phục mật khẩu OTP được bảo mật qua Supabase Auth.</p>
     </div>
   </div>
 
   <!-- ================= TOAST ================= -->
   <div class="toast-wrap" id="toastWrap"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script>
     // =========================================================================
@@ -3202,80 +3245,243 @@
     }
 
     // =========================================================================
-    // TÀI KHOẢN: ĐĂNG KÝ / ĐĂNG NHẬP / QUÊN MẬT KHẨU (SẴN SÀNG GẮN SUPABASE AUTH)
+    // TÀI KHOẢN: ĐĂNG KÝ / ĐĂNG NHẬP / QUÊN MẬT KHẨU OTP (SUPABASE AUTH)
     // =========================================================================
-    let forgotState = { email: "", otp: "", verified: false };
+    let forgotState = { email: "", verified: false };
+    let forgotCooldownTimer = null;
+    let forgotCooldownLeft = 0;
+    let supabaseAuthClient = null;
+
+    function getSupabaseClient() {
+      if (supabaseAuthClient) return supabaseAuthClient;
+      const baseUrl = getSupabaseBaseUrl();
+      const apiKey = String(CFG.SUPABASE_ANON_KEY || "").trim();
+      if (!baseUrl || !apiKey || !window.supabase || typeof window.supabase.createClient !== "function") {
+        return null;
+      }
+      supabaseAuthClient = window.supabase.createClient(baseUrl, apiKey, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
+      return supabaseAuthClient;
+    }
+
+    function extractRetrySeconds(msg) {
+      const m = String(msg || "").match(/(?:after|in)\s+(\d+)\s*seconds?/i);
+      return m ? Math.max(1, parseInt(m[1], 10)) : 0;
+    }
+
+    function translateAuthError(error, context = "general") {
+      const raw = String((error && (error.message || error.error_description || error.code)) || "").trim();
+      const lower = raw.toLowerCase();
+      const status = Number(error && error.status);
+
+      if (!raw) {
+        return "Đã xảy ra lỗi xác thực. Vui lòng thử lại sau.";
+      }
+      if (lower.includes("failed to fetch") || lower.includes("network") || lower.includes("load failed")) {
+        return "Không thể kết nối tới máy chủ Supabase. Vui lòng kiểm tra kết nối mạng rồi thử lại.";
+      }
+      if (
+        status === 429 ||
+        lower.includes("rate limit") ||
+        lower.includes("too many requests") ||
+        lower.includes("over_email_send_rate_limit") ||
+        lower.includes("only request this after")
+      ) {
+        const sec = extractRetrySeconds(raw);
+        if (sec > 0) {
+          return `Bạn thao tác quá nhanh. Vui lòng đợi ${sec} giây rồi thử lại.`;
+        }
+        return "Bạn đã gửi yêu cầu quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.";
+      }
+      if (lower.includes("expired") || lower.includes("otp_expired")) {
+        if (lower.includes("invalid")) {
+          return "Mã OTP không đúng hoặc đã hết hạn. Vui lòng kiểm tra lại hoặc bấm \"Gửi lại mã OTP\".";
+        }
+        return "Mã OTP đã hết hạn. Vui lòng bấm \"Gửi lại mã OTP\" để nhận mã mới.";
+      }
+      if (context === "verify" && (lower.includes("invalid") || lower.includes("token") || lower.includes("otp") || lower.includes("incorrect"))) {
+        return "Mã OTP 6 số không đúng. Vui lòng kiểm tra lại hộp thư.";
+      }
+      if (lower.includes("same_password") || lower.includes("different from the old password")) {
+        return "Mật khẩu mới phải khác mật khẩu hiện tại. Vui lòng chọn mật khẩu khác.";
+      }
+      if (lower.includes("at least 6") || lower.includes("weak_password") || lower.includes("password should be")) {
+        return "Mật khẩu mới phải có tối thiểu 6 ký tự.";
+      }
+      if (lower.includes("invalid login credentials")) {
+        return "Email hoặc mật khẩu chưa đúng.";
+      }
+      if (lower.includes("email not confirmed")) {
+        return "Email chưa được xác nhận. Vui lòng kiểm tra hộp thư để xác nhận tài khoản.";
+      }
+      if (lower.includes("already registered") || lower.includes("user_already_exists") || lower.includes("already been registered")) {
+        return "Email này đã được đăng ký trước đó.";
+      }
+      if (lower.includes("invalid email") || lower.includes("unable to validate email")) {
+        return "Địa chỉ email không hợp lệ. Vui lòng kiểm tra lại.";
+      }
+      if (lower.includes("user not found")) {
+        return "Không tìm thấy tài khoản tương ứng với email này.";
+      }
+      return "Lỗi xác thực: " + raw;
+    }
+
+    function buildSessionFromUser(user, fallbackEmail = "", fallbackName = "") {
+      const email = String((user && user.email) || fallbackEmail || "").trim().toLowerCase();
+      if (!email) return null;
+      const metaName = user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name);
+      const name = String(metaName || fallbackName || email.split("@")[0] || "Thành viên").trim();
+      return { name, email };
+    }
 
     const AuthService = {
       getSession() {
         return readJson(STORAGE_KEYS.SESSION, null);
       },
 
-      async signIn(email, password) {
-        // TODO (Supabase Auth): Thay bằng:
-        // const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-        const users = readJson(STORAGE_KEYS.USERS, []);
-        const normEmail = email.trim().toLowerCase();
-        const found = users.find((u) => u.email === normEmail && u.password === password);
-        if (!found) {
-          return { ok: false, error: "Email hoặc mật khẩu chưa đúng (hoặc tài khoản chưa đăng ký)." };
+      async syncSessionFromSupabase() {
+        const sb = getSupabaseClient();
+        if (!sb) return;
+        try {
+          const { data, error } = await sb.auth.getSession();
+          if (error) return;
+          if (data && data.session && data.session.user) {
+            const session = buildSessionFromUser(data.session.user);
+            if (session) {
+              writeJson(STORAGE_KEYS.SESSION, session);
+              renderAuthHeader();
+              renderKeyVault();
+            }
+          }
+        } catch {
+          // Ignore silent startup sync failures
         }
-        const session = { name: found.name, email: found.email };
-        writeJson(STORAGE_KEYS.SESSION, session);
-        return { ok: true, session };
+      },
+
+      async signIn(email, password) {
+        const sb = getSupabaseClient();
+        if (!sb) {
+          return { ok: false, error: "Chưa kết nối được thư viện Supabase Auth. Vui lòng tải lại trang." };
+        }
+        const normEmail = email.trim().toLowerCase();
+        try {
+          const { data, error } = await sb.auth.signInWithPassword({ email: normEmail, password });
+          if (error) {
+            return { ok: false, error: translateAuthError(error, "login") };
+          }
+          const session = buildSessionFromUser(data && data.user, normEmail);
+          if (!session) {
+            return { ok: false, error: "Không lấy được thông tin phiên đăng nhập." };
+          }
+          writeJson(STORAGE_KEYS.SESSION, session);
+          return { ok: true, session };
+        } catch (err) {
+          return { ok: false, error: translateAuthError(err, "login") };
+        }
       },
 
       async signUp(name, email, password) {
-        // TODO (Supabase Auth): Thay bằng:
-        // const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } });
-        const users = readJson(STORAGE_KEYS.USERS, []);
-        const normEmail = email.trim().toLowerCase();
-        if (users.some((u) => u.email === normEmail)) {
-          return { ok: false, error: "Email này đã được đăng ký trước đó." };
+        const sb = getSupabaseClient();
+        if (!sb) {
+          return { ok: false, error: "Chưa kết nối được thư viện Supabase Auth. Vui lòng tải lại trang." };
         }
-        const newUser = { name: name.trim(), email: normEmail, password };
-        users.push(newUser);
-        writeJson(STORAGE_KEYS.USERS, users);
-        const session = { name: newUser.name, email: newUser.email };
-        writeJson(STORAGE_KEYS.SESSION, session);
-        return { ok: true, session };
+        const normEmail = email.trim().toLowerCase();
+        const cleanName = name.trim();
+        try {
+          const { data, error } = await sb.auth.signUp({
+            email: normEmail,
+            password,
+            options: { data: { full_name: cleanName } }
+          });
+          if (error) {
+            return { ok: false, error: translateAuthError(error, "register") };
+          }
+          if (data && data.session && data.user) {
+            const session = buildSessionFromUser(data.user, normEmail, cleanName);
+            writeJson(STORAGE_KEYS.SESSION, session);
+            return { ok: true, session, needsEmailConfirm: false };
+          }
+          return { ok: true, session: null, email: normEmail, needsEmailConfirm: true };
+        } catch (err) {
+          return { ok: false, error: translateAuthError(err, "register") };
+        }
       },
 
       async sendResetOtp(email) {
-        // TODO (Supabase Auth): Thay bằng:
-        // const { error } = await supabase.auth.resetPasswordForEmail(email);
-        const normEmail = email.trim().toLowerCase();
-        const otp = String(Math.floor(100000 + Math.random() * 900000));
-        return { ok: true, email: normEmail, demoOtp: otp };
-      },
-
-      async verifyResetOtp(email, token, expectedDemoOtp) {
-        // TODO (Supabase Auth): Thay bằng:
-        // const { error } = await supabase.auth.verifyOtp({ email, token, type: 'recovery' });
-        if (token.trim() !== expectedDemoOtp) {
-          return { ok: false, error: "Mã xác nhận 6 số không đúng. Vui lòng kiểm tra lại." };
+        const sb = getSupabaseClient();
+        if (!sb) {
+          return { ok: false, error: "Chưa kết nối được thư viện Supabase Auth. Vui lòng tải lại trang.", retryAfterSec: 0 };
         }
-        return { ok: true };
-      },
-
-      async updatePassword(email, newPassword) {
-        // TODO (Supabase Auth): Thay bằng:
-        // const { error } = await supabase.auth.updateUser({ password: newPassword });
-        const users = readJson(STORAGE_KEYS.USERS, []);
         const normEmail = email.trim().toLowerCase();
-        const idx = users.findIndex((u) => u.email === normEmail);
-        if (idx >= 0) {
-          users[idx].password = newPassword;
-        } else {
-          users.push({ name: normEmail.split("@")[0], email: normEmail, password: newPassword });
+        try {
+          const { error } = await sb.auth.resetPasswordForEmail(normEmail);
+          if (error) {
+            return {
+              ok: false,
+              error: translateAuthError(error, "sendOtp"),
+              retryAfterSec: extractRetrySeconds(error.message)
+            };
+          }
+          return { ok: true, email: normEmail };
+        } catch (err) {
+          return { ok: false, error: translateAuthError(err, "sendOtp"), retryAfterSec: 0 };
         }
-        writeJson(STORAGE_KEYS.USERS, users);
-        return { ok: true };
       },
 
-      signOut() {
-        // TODO (Supabase Auth): Gọi await supabase.auth.signOut();
+      async verifyOtpAndUpdatePassword(email, token, newPassword, alreadyVerified = false) {
+        const sb = getSupabaseClient();
+        if (!sb) {
+          return { ok: false, stage: "init", error: "Chưa kết nối được thư viện Supabase Auth. Vui lòng tải lại trang." };
+        }
+        const normEmail = email.trim().toLowerCase();
+        const cleanOtp = String(token || "").trim();
+        let verifiedUser = null;
+
+        try {
+          if (!alreadyVerified) {
+            const { data: verifyData, error: verifyError } = await sb.auth.verifyOtp({
+              email: normEmail,
+              token: cleanOtp,
+              type: "recovery"
+            });
+            if (verifyError) {
+              return { ok: false, stage: "verify", verified: false, error: translateAuthError(verifyError, "verify") };
+            }
+            verifiedUser = verifyData && verifyData.user;
+          }
+
+          const { data: updateData, error: updateError } = await sb.auth.updateUser({
+            password: newPassword
+          });
+          if (updateError) {
+            return { ok: false, stage: "update", verified: true, error: translateAuthError(updateError, "update") };
+          }
+
+          const session = buildSessionFromUser((updateData && updateData.user) || verifiedUser, normEmail);
+          if (session) {
+            writeJson(STORAGE_KEYS.SESSION, session);
+          }
+          return { ok: true, session };
+        } catch (err) {
+          return { ok: false, stage: "network", error: translateAuthError(err, "verify") };
+        }
+      },
+
+      async signOut() {
         localStorage.removeItem(STORAGE_KEYS.SESSION);
+        const sb = getSupabaseClient();
+        if (sb) {
+          try {
+            await sb.auth.signOut();
+          } catch {
+            // Ignore remote signOut error after clearing local session
+          }
+        }
       }
     };
 
@@ -3294,6 +3500,63 @@
       `;
     }
 
+    function showForgotError(message) {
+      const box = document.getElementById("forgotErrorBox");
+      if (!box) return;
+      box.textContent = message;
+      box.style.display = "block";
+    }
+
+    function clearForgotError() {
+      const box = document.getElementById("forgotErrorBox");
+      if (!box) return;
+      box.textContent = "";
+      box.style.display = "none";
+    }
+
+    function updateResendBtnUi() {
+      const btn = document.getElementById("resendOtpBtn");
+      if (!btn) return;
+      if (forgotCooldownLeft > 0) {
+        btn.disabled = true;
+        btn.textContent = `Gửi lại mã OTP (${forgotCooldownLeft}s)`;
+      } else {
+        btn.disabled = false;
+        btn.textContent = "Gửi lại mã OTP";
+      }
+    }
+
+    function clearForgotCooldown() {
+      if (forgotCooldownTimer) {
+        clearInterval(forgotCooldownTimer);
+        forgotCooldownTimer = null;
+      }
+      forgotCooldownLeft = 0;
+      updateResendBtnUi();
+    }
+
+    function startForgotCooldown(seconds = 60) {
+      clearForgotCooldown();
+      forgotCooldownLeft = Math.max(1, Number(seconds) || 60);
+      updateResendBtnUi();
+      forgotCooldownTimer = setInterval(() => {
+        forgotCooldownLeft = Math.max(0, forgotCooldownLeft - 1);
+        updateResendBtnUi();
+        if (forgotCooldownLeft <= 0) {
+          clearForgotCooldown();
+        }
+      }, 1000);
+    }
+
+    function openForgotFromLogin() {
+      const loginEmail = (document.getElementById("loginEmail")?.value || "").trim();
+      const forgotEmailInput = document.getElementById("forgotEmail");
+      if (loginEmail && forgotEmailInput) {
+        forgotEmailInput.value = loginEmail;
+      }
+      switchAuthTab("forgot");
+    }
+
     function openAuthModal(tab = "login", noticeMessage = "") {
       const noticeEl = document.getElementById("authNoticeBox");
       if (noticeEl) {
@@ -3305,12 +3568,14 @@
           noticeEl.style.display = "none";
         }
       }
+      clearForgotError();
       switchAuthTab(tab);
       document.getElementById("authModal").classList.add("active");
     }
 
     function closeAuthModal() {
       document.getElementById("authModal").classList.remove("active");
+      clearForgotError();
       const noticeEl = document.getElementById("authNoticeBox");
       if (noticeEl) {
         noticeEl.textContent = "";
@@ -3334,6 +3599,7 @@
       };
       document.getElementById("authModalTitle").textContent = titles[tab] || "Tài khoản";
 
+      clearForgotError();
       if (tab === "forgot") {
         setForgotStep(1);
       }
@@ -3342,21 +3608,33 @@
     function setForgotStep(step) {
       document.getElementById("forgotStep1").style.display = step === 1 ? "block" : "none";
       document.getElementById("forgotStep2").style.display = step === 2 ? "block" : "none";
-      document.getElementById("forgotStep3").style.display = step === 3 ? "block" : "none";
 
-      [1, 2, 3].forEach((n) => {
+      [1, 2].forEach((n) => {
         const pill = document.getElementById(`fpStepPill${n}`);
+        if (!pill) return;
         pill.classList.remove("active", "done");
         if (n < step) pill.classList.add("done");
         if (n === step) pill.classList.add("active");
       });
+      clearForgotError();
     }
 
     async function handleLogin(e) {
       e.preventDefault();
       const email = document.getElementById("loginEmail").value;
       const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("loginSubmitBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Đang đăng nhập...";
+      }
+
       const res = await AuthService.signIn(email, password);
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Đăng nhập";
+      }
+
       if (!res.ok) {
         showToast(res.error, "error");
         return;
@@ -3378,11 +3656,31 @@
       const name = document.getElementById("regName").value;
       const email = document.getElementById("regEmail").value;
       const password = document.getElementById("regPassword").value;
+      const btn = document.getElementById("registerSubmitBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Đang tạo tài khoản...";
+      }
+
       const res = await AuthService.signUp(name, email, password);
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Tạo tài khoản";
+      }
+
       if (!res.ok) {
         showToast(res.error, "error");
         return;
       }
+
+      if (res.needsEmailConfirm) {
+        document.getElementById("loginEmail").value = res.email || email;
+        document.getElementById("loginPassword").value = "";
+        openAuthModal("login", `Đã tạo tài khoản! Vui lòng mở email ${res.email || email} để xác nhận trước khi đăng nhập.`);
+        showToast("Đăng ký thành công! Vui lòng kiểm tra email để xác nhận.", "success");
+        return;
+      }
+
       claimRecentGuestOrderForSession(res.session);
       renderAuthHeader();
       renderKeyVault();
@@ -3397,63 +3695,153 @@
 
     async function handleForgotSendOtp(e) {
       e.preventDefault();
-      const email = document.getElementById("forgotEmail").value;
+      clearForgotError();
+      const email = (document.getElementById("forgotEmail").value || "").trim();
+      const btn = document.getElementById("sendOtpBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Đang gửi mã OTP...";
+      }
+
       const res = await AuthService.sendResetOtp(email);
-      forgotState = { email: res.email, otp: res.demoOtp, verified: false };
-      document.getElementById("otpDemoHint").innerHTML =
-        `Đã gửi mã xác nhận tới <strong>${escapeHtml(res.email)}</strong>.<br>` +
-        `Mã OTP dùng thử (khi chưa gắn Supabase): <strong style="font-size: 1rem; letter-spacing: 0.12em;">${escapeHtml(res.demoOtp)}</strong>`;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Gửi mã OTP";
+      }
+
+      if (!res.ok) {
+        showForgotError(res.error);
+        showToast(res.error, "error");
+        if (res.retryAfterSec > 0) {
+          startForgotCooldown(res.retryAfterSec);
+        }
+        return;
+      }
+
+      forgotState = { email: res.email, verified: false };
+      document.getElementById("otpSentHint").innerHTML =
+        `Đã gửi mã xác nhận 6 số vào email <strong>${escapeHtml(res.email)}</strong>. ` +
+        `Vui lòng kiểm tra hộp thư (kể cả mục Spam/Thư rác) rồi nhập mã bên dưới.`;
       document.getElementById("forgotOtp").value = "";
+      document.getElementById("forgotNewPass").value = "";
       setForgotStep(2);
-      showToast("Đã gửi mã xác nhận 6 số!", "success");
+      startForgotCooldown(60);
+      showToast("Đã gửi mã OTP 6 số vào email của bạn!", "success");
+      const otpInput = document.getElementById("forgotOtp");
+      if (otpInput) otpInput.focus();
     }
 
     async function resendForgotOtp() {
+      if (forgotCooldownLeft > 0) return;
       if (!forgotState.email) {
         setForgotStep(1);
         return;
       }
+      clearForgotError();
+      const btn = document.getElementById("resendOtpBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Đang gửi lại...";
+      }
+
       const res = await AuthService.sendResetOtp(forgotState.email);
-      forgotState.otp = res.demoOtp;
-      document.getElementById("otpDemoHint").innerHTML =
-        `Đã gửi lại mã mới tới <strong>${escapeHtml(res.email)}</strong>.<br>` +
-        `Mã OTP dùng thử (khi chưa gắn Supabase): <strong style="font-size: 1rem; letter-spacing: 0.12em;">${escapeHtml(res.demoOtp)}</strong>`;
-      showToast("Đã gửi lại mã xác nhận 6 số mới!", "success");
+      if (!res.ok) {
+        showForgotError(res.error);
+        showToast(res.error, "error");
+        if (res.retryAfterSec > 0) {
+          startForgotCooldown(res.retryAfterSec);
+        } else {
+          updateResendBtnUi();
+        }
+        return;
+      }
+
+      forgotState.verified = false;
+      startForgotCooldown(60);
+      showToast("Đã gửi lại mã OTP 6 số mới vào email!", "success");
     }
 
-    async function handleForgotVerifyOtp(e) {
+    function onForgotOtpInput(inputEl) {
+      if (!inputEl) return;
+      inputEl.value = inputEl.value.replace(/\D/g, "").slice(0, 6);
+      forgotState.verified = false;
+    }
+
+    async function handleForgotConfirmAndReset(e) {
       e.preventDefault();
-      const otpInput = document.getElementById("forgotOtp").value;
-      const res = await AuthService.verifyResetOtp(forgotState.email, otpInput, forgotState.otp);
+      clearForgotError();
+
+      const otpInput = (document.getElementById("forgotOtp").value || "").trim();
+      const newPass = document.getElementById("forgotNewPass").value || "";
+
+      if (!/^\d{6}$/.test(otpInput)) {
+        const msg = "Vui lòng nhập đầy đủ mã OTP gồm 6 chữ số.";
+        showForgotError(msg);
+        showToast(msg, "error");
+        document.getElementById("forgotOtp").focus();
+        return;
+      }
+      if (newPass.length < 6) {
+        const msg = "Mật khẩu mới phải có tối thiểu 6 ký tự.";
+        showForgotError(msg);
+        showToast(msg, "error");
+        document.getElementById("forgotNewPass").focus();
+        return;
+      }
+
+      const btn = document.getElementById("confirmResetBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Đang xác nhận & đổi mật khẩu...";
+      }
+
+      const res = await AuthService.verifyOtpAndUpdatePassword(
+        forgotState.email,
+        otpInput,
+        newPass,
+        forgotState.verified
+      );
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Đổi mật khẩu";
+      }
+
       if (!res.ok) {
+        if (res.verified) {
+          forgotState.verified = true;
+        }
+        showForgotError(res.error);
         showToast(res.error, "error");
         return;
       }
-      forgotState.verified = true;
-      document.getElementById("forgotNewPass").value = "";
-      document.getElementById("forgotConfirmPass").value = "";
-      setForgotStep(3);
-      showToast("Xác thực mã thành công! Hãy nhập mật khẩu mới.", "success");
-    }
 
-    async function handleForgotResetPassword(e) {
-      e.preventDefault();
-      const pass1 = document.getElementById("forgotNewPass").value;
-      const pass2 = document.getElementById("forgotConfirmPass").value;
-      if (pass1 !== pass2) {
-        showToast("Mật khẩu xác nhận không khớp!", "error");
-        return;
+      clearForgotCooldown();
+      const recoveredEmail = forgotState.email;
+      forgotState = { email: "", verified: false };
+
+      if (res.session) {
+        claimRecentGuestOrderForSession(res.session);
+        renderAuthHeader();
+        renderKeyVault();
+        closeAuthModal();
+        showToast("Đổi mật khẩu thành công! Bạn đã được đăng nhập tự động.", "success");
+        if (pendingScrollToVault) {
+          pendingScrollToVault = false;
+          const target = document.getElementById("my-keys");
+          if (target) target.scrollIntoView({ behavior: "smooth" });
+        }
+      } else {
+        document.getElementById("loginEmail").value = recoveredEmail;
+        document.getElementById("loginPassword").value = "";
+        switchAuthTab("login");
+        showToast("Đổi mật khẩu thành công! Mời bạn đăng nhập lại.", "success");
       }
-      await AuthService.updatePassword(forgotState.email, pass1);
-      document.getElementById("loginEmail").value = forgotState.email;
-      document.getElementById("loginPassword").value = "";
-      switchAuthTab("login");
-      showToast("Đặt lại mật khẩu thành công! Mời bạn đăng nhập.", "success");
     }
 
-    function handleLogout() {
+    async function handleLogout() {
       pendingScrollToVault = false;
-      AuthService.signOut();
+      await AuthService.signOut();
       renderAuthHeader();
       renderKeyVault();
       showToast("Đã đăng xuất tài khoản.");
@@ -3475,6 +3863,7 @@
     renderCart();
     renderKeyVault();
     renderAuthHeader();
+    AuthService.syncSessionFromSupabase();
   </script>
 </body>
 </html>
