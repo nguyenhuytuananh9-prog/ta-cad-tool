@@ -1635,6 +1635,47 @@
       margin-top: 10px;
     }
 
+    .reg-waiting-panel {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .reg-waiting-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--primary-hover);
+      font-size: 0.96rem;
+    }
+
+    .reg-spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 99px;
+      border: 2.5px solid var(--primary-border);
+      border-top-color: var(--primary);
+      animation: spin360 0.85s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    .reg-waiting-msg {
+      font-size: 0.88rem;
+      color: var(--text);
+      line-height: 1.5;
+      margin: 10px 0 8px;
+    }
+
+    .reg-waiting-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
     /* ================= FLOATING CONTACT ================= */
     .floating-contact {
       position: fixed;
@@ -2072,6 +2113,19 @@
         </div>
         <button type="submit" class="btn btn-primary" id="registerSubmitBtn" style="width: 100%;">Tạo tài khoản</button>
       </form>
+
+      <!-- TRẠNG THÁI CHỜ XÁC NHẬN EMAIL ĐĂNG KÝ -->
+      <div id="regWaitingPanel" class="reg-waiting-panel" style="display: none;">
+        <div class="reg-waiting-head">
+          <span class="reg-spinner" aria-hidden="true"></span>
+          <strong>Đang chờ xác nhận email...</strong>
+        </div>
+        <p id="regWaitingMsg" class="reg-waiting-msg"></p>
+        <div class="reg-waiting-sub">Hệ thống đang tự động kiểm tra mỗi 3 giây (tối đa 5 phút). Bạn không cần tải lại trang.</div>
+        <button type="button" class="btn btn-outline btn-sm" style="width: 100%; margin-top: 12px;" onclick="switchAuthTab('login')">
+          Chuyển sang Đăng nhập thủ công
+        </button>
+      </div>
 
       <!-- TAB: QUÊN MẬT KHẨU (2 BƯỚC OTP SUPABASE AUTH) -->
       <div id="forgotFlow" style="display: none;">
@@ -3251,6 +3305,10 @@
     let forgotState = { email: "", verified: false };
     let forgotCooldownTimer = null;
     let forgotCooldownLeft = 0;
+    let regConfirmPollTimer = null;
+    let regConfirmInFlight = false;
+    let regConfirmDeadline = 0;
+    let regConfirmTempCreds = null;
     let supabaseAuthClient = null;
 
     function getSupabaseClient() {
@@ -3535,7 +3593,24 @@
       box.style.display = "none";
     }
 
+    function stopRegConfirmPolling() {
+      if (regConfirmPollTimer) {
+        clearInterval(regConfirmPollTimer);
+        regConfirmPollTimer = null;
+      }
+      regConfirmInFlight = false;
+      regConfirmDeadline = 0;
+      regConfirmTempCreds = null;
+
+      const panel = document.getElementById("regWaitingPanel");
+      if (panel) panel.style.display = "none";
+      const msgEl = document.getElementById("regWaitingMsg");
+      if (msgEl) msgEl.innerHTML = "";
+    }
+
     function resetAuthForms() {
+      stopRegConfirmPolling();
+
       [
         "loginEmail",
         "loginPassword",
@@ -3714,9 +3789,10 @@
       }
 
       if (res.needsEmailConfirm) {
-        openAuthModal("login", `Đã tạo tài khoản! Vui lòng mở email ${res.email || email} để xác nhận trước khi đăng nhập.`);
-        document.getElementById("loginEmail").value = res.email || email;
-        showToast("Đăng ký thành công! Vui lòng kiểm tra email để xác nhận.", "success");
+        const targetEmail = res.email || email.trim().toLowerCase();
+        document.getElementById("regPassword").value = "";
+        startRegConfirmPolling(targetEmail, password);
+        showToast("Đã gửi email xác nhận! Trang sẽ tự động đăng nhập sau khi bạn bấm xác nhận.", "success");
         return;
       }
 
@@ -3729,6 +3805,84 @@
         pendingScrollToVault = false;
         const target = document.getElementById("my-keys");
         if (target) target.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    function startRegConfirmPolling(email, password) {
+      stopRegConfirmPolling();
+      regConfirmTempCreds = { email, password };
+      regConfirmDeadline = Date.now() + 5 * 60 * 1000;
+
+      const regForm = document.getElementById("registerForm");
+      if (regForm) regForm.style.display = "none";
+
+      const msgEl = document.getElementById("regWaitingMsg");
+      if (msgEl) {
+        msgEl.innerHTML =
+          `Đã gửi email xác nhận đến <strong>${escapeHtml(email)}</strong>. ` +
+          `Hãy mở mail trên máy tính hoặc điện thoại và bấm nút Xác nhận — trang này sẽ tự động đăng nhập ngay sau đó.`;
+      }
+
+      const panel = document.getElementById("regWaitingPanel");
+      if (panel) panel.style.display = "block";
+
+      regConfirmPollTimer = setInterval(checkRegEmailConfirmed, 3000);
+    }
+
+    async function checkRegEmailConfirmed() {
+      if (!regConfirmTempCreds || regConfirmInFlight) return;
+
+      if (Date.now() > regConfirmDeadline) {
+        stopRegConfirmPolling();
+        openAuthModal("login", "Đã hết thời gian tự động kiểm tra (5 phút). Sau khi bấm xác nhận trong email, hãy đăng nhập tại đây.");
+        showToast("Hết thời gian chờ tự động (5 phút). Bạn có thể đăng nhập thủ công sau khi xác nhận email.");
+        return;
+      }
+
+      const sb = getSupabaseClient();
+      if (!sb) return;
+
+      const creds = regConfirmTempCreds;
+      regConfirmInFlight = true;
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({
+          email: creds.email,
+          password: creds.password
+        });
+
+        // Bỏ qua nếu modal vừa bị đóng hoặc khách đã chuyển tab trong lúc chờ request
+        if (!regConfirmTempCreds) return;
+
+        if (error) {
+          const msgLower = String(error.message || "").toLowerCase();
+          const codeLower = String(error.code || "").toLowerCase();
+          if (msgLower.includes("email not confirmed") || codeLower === "email_not_confirmed") {
+            return;
+          }
+          return;
+        }
+
+        if (data && data.user) {
+          stopRegConfirmPolling();
+          const session = buildSessionFromUser(data.user, creds.email);
+          if (session) {
+            writeJson(STORAGE_KEYS.SESSION, session);
+          }
+          claimRecentGuestOrderForSession(session);
+          renderAuthHeader();
+          renderKeyVault();
+          closeAuthModal();
+          showToast("Xác nhận email thành công! Đã tự động đăng nhập.", "success");
+          if (pendingScrollToVault) {
+            pendingScrollToVault = false;
+            const target = document.getElementById("my-keys");
+            if (target) target.scrollIntoView({ behavior: "smooth" });
+          }
+        }
+      } catch {
+        // Ignore transient network errors and retry on next 3s interval
+      } finally {
+        regConfirmInFlight = false;
       }
     }
 
