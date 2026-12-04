@@ -222,6 +222,19 @@
       background: #047857;
     }
 
+    .btn-download-trial {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      border-color: #047857;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28);
+    }
+
+    .btn-download-trial:hover:not(:disabled) {
+      background: linear-gradient(135deg, #047857, #059669);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.36);
+    }
+
     .btn-sm {
       padding: 7px 12px;
       font-size: 0.84rem;
@@ -1015,6 +1028,75 @@
       margin-bottom: 10px;
     }
 
+    #checkoutModal .modal {
+      max-width: 580px;
+    }
+
+    .checkout-guide {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 16px;
+    }
+
+    .checkout-guide-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--primary-hover);
+      margin-bottom: 8px;
+    }
+
+    .checkout-steps {
+      list-style: none;
+      display: grid;
+      gap: 7px;
+      font-size: 0.84rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .checkout-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .checkout-step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 99px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .hwid-input-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .hwid-input-row input {
+      flex: 1 1 175px;
+      min-width: 150px;
+    }
+
+    .hwid-download-btn {
+      flex: 0 1 auto;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.25;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
     .hwid-input {
       font-family: Consolas, 'Courier New', monospace;
       font-size: 1.05rem !important;
@@ -1300,6 +1382,10 @@
         grid-template-columns: 1fr;
       }
 
+      .hwid-input-row {
+        flex-direction: column;
+      }
+
       .floating-contact {
         right: 14px;
         bottom: 14px;
@@ -1372,8 +1458,8 @@
           Gõ <strong>FFVN</strong> → Tự quét font thiếu → Tự cài vào máy → Bản vẽ hiển thị chuẩn ngay lập tức.
         </p>
         <div class="hero-actions">
+          <a href="https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/FixFontVN_v1.0.zip" id="heroDownloadBtn" target="_blank" rel="noopener" class="btn btn-download-trial btn-lg">⬇️ Tải bộ cài miễn phí (Tặng 1 lượt dùng thử)</a>
           <a href="#products" class="btn btn-primary btn-lg">🛒 Chọn mua sản phẩm</a>
-          <a href="#" id="heroDownloadBtn" target="_blank" rel="noopener" class="btn btn-outline btn-lg">⬇️ Tải bộ cài (.zip)</a>
         </div>
         <div class="trust-strip">
           <div class="trust-item"><span class="trust-icon">✓</span> Cấp Key tự động 24/7 qua VietQR</div>
@@ -1395,9 +1481,9 @@
           <span class="cmd-ok">✓ Da cai dat tu kho font &amp; Reload ban ve thanh cong!</span>
         </div>
         <div class="preview-steps">
-          <div class="preview-step"><strong>1. Mua Key</strong>Thanh toán VietQR</div>
-          <div class="preview-step"><strong>2. Nhận Key</strong>Tự động lưu Kho Key</div>
-          <div class="preview-step"><strong>3. Gõ FFVN</strong>Fix font toàn bộ</div>
+          <div class="preview-step"><strong>1. Tải miễn phí</strong>Gõ FFKEY lấy Mã máy</div>
+          <div class="preview-step"><strong>2. Quét mã QR</strong>Thanh toán tự động</div>
+          <div class="preview-step"><strong>3. Dán Key</strong>Mở khóa vĩnh viễn</div>
         </div>
       </div>
     </div>
@@ -1640,7 +1726,7 @@
       ZALO_PHONE: "0900000000",
       FACEBOOK_URL: "https://facebook.com",
       EMAIL_HO_TRO: "hotro@svcadstore.vn",
-      DOWNLOAD_URL: "#",
+      DOWNLOAD_URL: "https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/FixFontVN_v1.0.zip",
       SUPABASE_URL: "",
       SUPABASE_ANON_KEY: "",
       PRODUCTS: []
@@ -2011,6 +2097,7 @@
     function renderHwidStep() {
       if (!activeOrder) return;
       const { items, slots, total } = activeOrder;
+      const downloadUrl = (slots[0] && slots[0].downloadUrl) || CFG.DOWNLOAD_URL || "#";
 
       document.getElementById("checkoutTitle").textContent = "Bước 1: Nhập Mã máy (HWID)";
       document.getElementById("checkoutBody").innerHTML = `
@@ -2027,9 +2114,22 @@
           </div>
         </div>
 
-        <div class="info-box">
-          <strong>Cách lấy Mã máy trong 5 giây:</strong><br>
-          Mở AutoCAD → nạp <code>FixFontVN.fas</code> → gõ lệnh <strong><code>FFKEY</code></strong> để xem Mã máy dạng <strong><code>FF-XXXX-XXXX</code></strong>.
+        <div class="checkout-guide">
+          <div class="checkout-guide-title">📌 Hướng dẫn nhanh 3 bước</div>
+          <ol class="checkout-steps">
+            <li>
+              <span class="checkout-step-num">1</span>
+              <span>Tải bộ cài miễn phí, load vào AutoCAD và gõ <strong><code>FFKEY</code></strong> để lấy Mã máy.</span>
+            </li>
+            <li>
+              <span class="checkout-step-num">2</span>
+              <span>Dán Mã máy vào ô bên dưới và quét mã QR thanh toán.</span>
+            </li>
+            <li>
+              <span class="checkout-step-num">3</span>
+              <span>Nhận ngay <strong><code>KEY-XXXX-XXXX</code></strong> trên web và dán lại vào AutoCAD để mở khóa vĩnh viễn.</span>
+            </li>
+          </ol>
         </div>
 
         <form id="hwidForm" onsubmit="submitHwidAndCreateOrder(event)">
@@ -2038,16 +2138,33 @@
               <label for="hwidInput_${idx}">
                 Mã máy #${slot.index} ${idx === 0 ? "(Bắt buộc)" : "(Tùy chọn — có thể lấy sau qua Zalo)"}
               </label>
-              <input
-                type="text"
-                id="hwidInput_${idx}"
-                class="hwid-input"
-                maxlength="12"
-                placeholder="FF-XXXX-XXXX"
-                value="${escapeHtml(activeOrder.hwids[idx] || "")}"
-                ${idx === 0 ? "required" : ""}
-                oninput="this.value = this.value.toUpperCase().replace(/[^A-F0-9-]/g, '')"
-              >
+              ${idx === 0 ? `
+                <div class="hwid-input-row">
+                  <input
+                    type="text"
+                    id="hwidInput_${idx}"
+                    class="hwid-input"
+                    maxlength="12"
+                    placeholder="FF-XXXX-XXXX"
+                    value="${escapeHtml(activeOrder.hwids[idx] || "")}"
+                    required
+                    oninput="this.value = this.value.toUpperCase().replace(/[^A-F0-9-]/g, '')"
+                  >
+                  <a href="${escapeHtml(downloadUrl)}" target="_blank" rel="noopener" class="btn btn-download-trial hwid-download-btn">
+                    ⬇️ Tải bộ cài miễn phí (Tặng 1 lượt dùng thử)
+                  </a>
+                </div>
+              ` : `
+                <input
+                  type="text"
+                  id="hwidInput_${idx}"
+                  class="hwid-input"
+                  maxlength="12"
+                  placeholder="FF-XXXX-XXXX"
+                  value="${escapeHtml(activeOrder.hwids[idx] || "")}"
+                  oninput="this.value = this.value.toUpperCase().replace(/[^A-F0-9-]/g, '')"
+                >
+              `}
             </div>
           `).join("")}
 

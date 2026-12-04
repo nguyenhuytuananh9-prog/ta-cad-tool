@@ -35,10 +35,10 @@ window.SHOP_CONFIG = {SUPABASE_URL: "https://cwoyinyzhaepijjqctzk.supabase.co",
   // Email hỗ trợ khách hàng
   EMAIL_HO_TRO: "nguyenhuytuananh9@gmail.com",
 
-  // 4. LINK TẢI BỘ CÀI MẶC ĐỊNH
-  // Link Google Drive / MediaFire / OneDrive chứa file .zip bộ cài chung
-  // (Dùng cho nút Tải bộ cài ở đầu trang và các sản phẩm không đặt link riêng)
-  DOWNLOAD_URL: "./downloads/FixFontVN_v1.0.zip",
+  // 4. LINK TẢI BỘ CÀI MIỄN PHÍ (TẶNG 1 LƯỢT DÙNG THỬ)
+  // Thay link placeholder bên dưới bằng link GitHub Releases thật của file FixFontVN_v1.0.zip
+  // (Dùng chung cho nút Tải bộ cài ở đầu trang, cạnh ô nhập Mã máy trong form mua hàng và Kho Key)
+  DOWNLOAD_URL: "https://github.com/nguyenhuytuananh9-prog/ta-cad-tool/releases/download/v1.0/FixFontVN_v1.0.zip.zip",
 
   // 5. DANH SÁCH SẢN PHẨM HIỂN THỊ TRÊN CỬA HÀNG
   // Mỗi sản phẩm nằm trong một cặp ngoặc nhọn { ... } và cách nhau bằng dấu phẩy.
