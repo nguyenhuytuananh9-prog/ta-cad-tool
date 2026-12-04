@@ -40,6 +40,19 @@ window.SHOP_CONFIG = {SUPABASE_URL: "https://cwoyinyzhaepijjqctzk.supabase.co",
   // (Dùng chung cho nút Tải bộ cài ở đầu trang, cạnh ô nhập Mã máy trong form mua hàng và Kho Key)
   DOWNLOAD_URL: "https://github.com/nguyenhuytuananh9-prog/ta-cad-tool/releases/download/v1.0/FixFontVN_v1.0.zip.zip",
 
+  // 4B. VIDEO INTRO ĐẦU TRANG (HERO SECTION)
+  // Hỗ trợ link YouTube (youtube.com/watch?v=..., youtu.be/..., youtube.com/embed/...)
+  // HOẶC đường dẫn file .mp4/.webm nội bộ (VD: "./videos/intro.mp4").
+  // Để trống "" để hiển thị khung chờ (placeholder) đẹp mắt.
+  HERO_VIDEO_URL: "",
+
+  // Ảnh bìa (poster) hiển thị trước khi bấm Play (để trống "" để dùng ảnh bìa mặc định / thumbnail YouTube)
+  HERO_VIDEO_POSTER: "",
+
+  // Tiêu đề & mô tả ngắn trên khung Video Intro đầu trang
+  HERO_VIDEO_TITLE: "Sửa lỗi font AutoCAD: Thủ công mất 30 phút vs. 1 lệnh FFVN",
+  HERO_VIDEO_SUBTITLE: "Xem trực quan cách xử lý bản vẽ lỗi font & giữ nguyên 100% nét gốc",
+
   // 5. DANH SÁCH SẢN PHẨM HIỂN THỊ TRÊN CỬA HÀNG
   // Mỗi sản phẩm nằm trong một cặp ngoặc nhọn { ... } và cách nhau bằng dấu phẩy.
   PRODUCTS: [
@@ -50,6 +63,7 @@ window.SHOP_CONFIG = {SUPABASE_URL: "https://cwoyinyzhaepijjqctzk.supabase.co",
       badge: "Phổ biến",
       price: 200000,                  // Giá bán (VNĐ, viết số liền không dấu chấm)
       originalPrice: 279000,          // Giá gốc gạch ngang (để 0 hoặc xóa nếu không muốn hiện)
+      soldCount: 128,                 // Số lượt đã mua khởi tạo (Admin tự chỉnh tại đây; web tự cộng +1 khi có đơn thanh toán thành công)
       keyPrefix: "FFVN",             // Tiền tố Key bản quyền (VD: FFVN-XXXX-XXXX-XXXX)
       shortDesc: "Tự động quét font AutoCAD còn thiếu, giữ nguyên nét và khung tên gốc.",
       features: [
@@ -59,6 +73,8 @@ window.SHOP_CONFIG = {SUPABASE_URL: "https://cwoyinyzhaepijjqctzk.supabase.co",
         "Không cần quyền Admin khi cài đặt"
       ],
       downloadUrl: "",               // Để trống "" sẽ tự lấy DOWNLOAD_URL ở mục 4
+      demoVideoUrl: "",              // Link YouTube hoặc file .mp4 demo công dụng sản phẩm (để trống "" nếu đang cập nhật)
+      demoPoster: "",                // Ảnh bìa tùy chọn cho video demo sản phẩm (có thể để trống "")
       featured: false                // true = làm nổi bật viền xanh dương
     },
     {
@@ -68,6 +84,7 @@ window.SHOP_CONFIG = {SUPABASE_URL: "https://cwoyinyzhaepijjqctzk.supabase.co",
       badge: "Tiết kiệm nhất",
       price: 379000,
       originalPrice: 599000,
+      soldCount: 64,                  // Số lượt đã mua khởi tạo (Admin tự chỉnh; web tự cộng +1 khi thanh toán thành công)
       keyPrefix: "FFVN",
       shortDesc: "Dùng cho tối đa 2 máy tính (PC + Laptop), nhận miễn phí mọi bản cập nhật và font bổ sung theo yêu cầu.",
       features: [
@@ -77,6 +94,8 @@ window.SHOP_CONFIG = {SUPABASE_URL: "https://cwoyinyzhaepijjqctzk.supabase.co",
         "Hỗ trợ bổ sung font thiếu riêng theo bản vẽ"
       ],
       downloadUrl: "",
+      demoVideoUrl: "",              // Link YouTube hoặc file .mp4 demo công dụng sản phẩm
+      demoPoster: "",                // Ảnh bìa tùy chọn cho video demo sản phẩm
       featured: true
     }
 
@@ -88,6 +107,7 @@ window.SHOP_CONFIG = {SUPABASE_URL: "https://cwoyinyzhaepijjqctzk.supabase.co",
     //   badge: "Mới ra mắt",
     //   price: 79000,
     //   originalPrice: 120000,
+    //   soldCount: 25,
     //   keyPrefix: "QDIM",
     //   shortDesc: "Bộ Lisp tự động Dim nhanh mặt bằng, dầm, cột, trục kiến trúc chỉ với 1 lần quét chọn.",
     //   features: [
@@ -97,6 +117,8 @@ window.SHOP_CONFIG = {SUPABASE_URL: "https://cwoyinyzhaepijjqctzk.supabase.co",
     //     "Hỗ trợ cài đặt & hướng dẫn qua Zalo"
     //   ],
     //   downloadUrl: "https://drive.google.com/link-tai-quickdimpro",
+    //   demoVideoUrl: "",
+    //   demoPoster: "",
     //   featured: false
     // }
   ]

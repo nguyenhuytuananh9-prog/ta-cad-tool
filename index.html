@@ -4,11 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SVCAD Store — Công cụ AutoCAD chuẩn kỹ thuật</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("svcad_theme_v1");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
       --bg: #f8fafc;
       --surface: #ffffff;
       --surface-soft: #f1f5f9;
+      --surface-elevated: #ffffff;
+      --header-bg: rgba(255, 255, 255, 0.94);
+      --hero-grad: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
       --text: #0f172a;
       --text-secondary: #475569;
       --muted: #64748b;
@@ -16,15 +29,61 @@
       --primary-hover: #1d4ed8;
       --primary-soft: #eff6ff;
       --primary-border: #bfdbfe;
+      --soft-hover: #dbeafe;
       --accent: #059669;
       --accent-soft: #ecfdf5;
       --danger: #dc2626;
       --danger-soft: #fef2f2;
       --border: #e2e8f0;
+      --border-hover: #cbd5e1;
+      --poll-bg: #fefce8;
+      --poll-border: #fde047;
+      --poll-text: #854d0e;
+      --pending-bg: #eff6ff;
+      --pending-border: #93c5fd;
+      --pending-text: #1e40af;
+      --sold-bg: #fff7ed;
+      --sold-border: #fed7aa;
+      --sold-text: #c2410c;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
       --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.14);
       --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --surface-elevated: #172033;
+      --header-bg: rgba(11, 17, 32, 0.92);
+      --hero-grad: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --primary-border: rgba(96, 165, 250, 0.35);
+      --soft-hover: rgba(59, 130, 246, 0.26);
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --border: #243247;
+      --border-hover: #3b4d68;
+      --poll-bg: rgba(234, 179, 8, 0.14);
+      --poll-border: rgba(250, 204, 21, 0.4);
+      --poll-text: #fde047;
+      --pending-bg: rgba(59, 130, 246, 0.15);
+      --pending-border: rgba(96, 165, 250, 0.42);
+      --pending-text: #93c5fd;
+      --sold-bg: rgba(249, 115, 22, 0.15);
+      --sold-border: rgba(251, 146, 60, 0.4);
+      --sold-text: #fdba74;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 54px rgba(0, 0, 0, 0.65);
     }
 
     * {
@@ -43,6 +102,7 @@
       color: var(--text);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     a {
@@ -66,9 +126,10 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(255, 255, 255, 0.94);
+      background: var(--header-bg);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
     .header-inner {
@@ -200,7 +261,7 @@
 
     .btn-outline:hover:not(:disabled) {
       background: var(--surface-soft);
-      border-color: #cbd5e1;
+      border-color: var(--border-hover);
     }
 
     .btn-soft {
@@ -210,7 +271,7 @@
     }
 
     .btn-soft:hover:not(:disabled) {
-      background: #dbeafe;
+      background: var(--soft-hover);
     }
 
     .btn-success {
@@ -251,6 +312,14 @@
       padding: 9px 14px;
     }
 
+    .theme-toggle-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
     .cart-badge {
       background: var(--primary);
       color: #fff;
@@ -280,14 +349,15 @@
 
     /* ================= HERO ================= */
     .hero {
-      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      background: var(--hero-grad);
       border-bottom: 1px solid var(--border);
       padding: 56px 0 46px;
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.25fr 0.9fr;
+      grid-template-columns: 1.12fr 1fr;
       gap: 36px;
       align-items: center;
     }
@@ -365,17 +435,18 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 24px;
+      padding: 20px;
       box-shadow: var(--shadow-md);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
     .preview-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 14px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .preview-tag {
@@ -387,15 +458,171 @@
       border-radius: 99px;
     }
 
+    .hero-video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .hero-video-stage iframe,
+    .hero-video-stage video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000;
+    }
+
+    .hero-video-cover {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      color: #f8fafc;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.38), transparent 55%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.28), transparent 55%),
+        linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      cursor: pointer;
+    }
+
+    .hero-video-poster {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.52;
+      transition: transform 0.35s ease, opacity 0.25s ease;
+    }
+
+    .hero-video-cover:hover .hero-video-poster {
+      transform: scale(1.03);
+      opacity: 0.62;
+    }
+
+    .hero-video-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.55) 0%, rgba(15, 23, 42, 0.28) 45%, rgba(15, 23, 42, 0.88) 100%);
+      pointer-events: none;
+    }
+
+    .video-compare-pills {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .compare-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+
+    .compare-pill.before {
+      background: rgba(220, 38, 38, 0.24);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+
+    .compare-pill.after {
+      background: rgba(5, 150, 105, 0.28);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+    }
+
+    .video-play-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: auto 0;
+    }
+
+    .video-play-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 99px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.45), 0 0 0 8px rgba(255, 255, 255, 0.14);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hero-video-cover:hover .video-play-btn {
+      transform: scale(1.08);
+      box-shadow: 0 14px 34px rgba(37, 99, 235, 0.55), 0 0 0 11px rgba(255, 255, 255, 0.2);
+    }
+
+    .video-play-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.72);
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .hero-video-caption {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-video-caption strong {
+      display: block;
+      font-size: 0.88rem;
+      line-height: 1.3;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .hero-video-caption span {
+      display: block;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
     .preview-cmd {
       background: #0f172a;
       color: #e2e8f0;
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 10px;
+      padding: 10px 12px;
       font-family: Consolas, 'Courier New', monospace;
-      font-size: 0.84rem;
-      line-height: 1.65;
-      margin-bottom: 16px;
+      font-size: 0.79rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
     }
 
     .preview-cmd .cmd-hl {
@@ -490,7 +717,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background-color 0.25s ease;
       position: relative;
     }
 
@@ -589,6 +816,37 @@
       flex-shrink: 0;
     }
 
+    .product-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .sold-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--sold-text);
+      background: var(--sold-bg);
+      border: 1px solid var(--sold-border);
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+
+    .sold-badge strong {
+      font-weight: 800;
+    }
+
+    .btn-demo-video {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
     .product-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -648,11 +906,25 @@
     /* ================= KEY VAULT ================= */
     .vault-empty {
       background: var(--surface);
-      border: 1px dashed #cbd5e1;
+      border: 1px dashed var(--border-hover);
       border-radius: 16px;
       padding: 36px 20px;
       text-align: center;
       color: var(--muted);
+    }
+
+    .vault-locked-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 99px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 1.45rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
     }
 
     .vault-empty h3 {
@@ -1032,6 +1304,76 @@
       max-width: 580px;
     }
 
+    #productDemoModal .modal {
+      max-width: 680px;
+    }
+
+    .demo-video-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .demo-video-box iframe,
+    .demo-video-box video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000;
+    }
+
+    .demo-video-empty {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #cbd5e1;
+      background:
+        radial-gradient(circle at 25% 25%, rgba(59, 130, 246, 0.25), transparent 55%),
+        linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    }
+
+    .demo-video-empty-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 99px;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+
+    .demo-modal-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .demo-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
     .checkout-guide {
       background: var(--primary-soft);
       border: 1px solid var(--primary-border);
@@ -1110,9 +1452,9 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      background: #fefce8;
-      border: 1px solid #fde047;
-      color: #854d0e;
+      background: var(--poll-bg);
+      border: 1px solid var(--poll-border);
+      color: var(--poll-text);
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 0.85rem;
@@ -1127,9 +1469,9 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      background: #eff6ff;
-      border: 1px solid #93c5fd;
-      color: #1e40af;
+      background: var(--pending-bg);
+      border: 1px solid var(--pending-border);
+      color: var(--pending-text);
       border-radius: 14px;
       padding: 14px 18px;
       margin-bottom: 18px;
@@ -1382,6 +1724,10 @@
         grid-template-columns: 1fr;
       }
 
+      .demo-modal-actions {
+        grid-template-columns: 1fr;
+      }
+
       .hwid-input-row {
         flex-direction: column;
       }
@@ -1400,6 +1746,12 @@
         height: 48px;
         padding: 0;
         justify-content: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .cart-btn .cart-label {
+        display: none;
       }
     }
   </style>
@@ -1424,19 +1776,21 @@
       <nav class="main-nav" aria-label="Điều hướng chính">
         <a href="#products" class="nav-link">Sản phẩm</a>
         <a href="#story" class="nav-link">Câu chuyện</a>
-        <a href="#my-keys" class="nav-link">
+        <a href="#my-keys" class="nav-link" onclick="handleMyKeysClick(event)">
           Kho Key của tôi
-          <span class="nav-pill" id="navKeyCount">0</span>
+          <span class="nav-pill" id="navKeyCount" style="display: none;">0</span>
         </a>
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="btn btn-outline theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Chuyển chế độ Sáng / Tối" title="Chuyển chế độ Sáng / Tối"></button>
+
         <button type="button" class="btn btn-outline cart-btn" onclick="openCart()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
           </svg>
-          <span>Giỏ hàng</span>
+          <span class="cart-label">Giỏ hàng</span>
           <span class="cart-badge" id="cartCount">0</span>
         </button>
 
@@ -1471,14 +1825,12 @@
 
       <div class="hero-preview-card">
         <div class="preview-head">
-          <strong style="font-size: 0.98rem;">Quy trình xử lý trong AutoCAD</strong>
+          <strong style="font-size: 0.98rem;">🎬 Video Intro — FixFontVN</strong>
           <span class="preview-tag">AutoCAD 2015–2026</span>
         </div>
+        <div class="hero-video-stage" id="heroVideoStage"></div>
         <div class="preview-cmd">
-          Command: <span class="cmd-hl">FFVN</span><br>
-          [FixFontVN] Dang quet TextStyle trong ban ve...<br>
-          [FixFontVN] Phat hien thieu: .VnAvant.shx, VNSimli.shx<br>
-          <span class="cmd-ok">✓ Da cai dat tu kho font &amp; Reload ban ve thanh cong!</span>
+          Command: <span class="cmd-hl">FFVN</span> → <span class="cmd-ok">✓ Tự quét &amp; cài font thiếu, giữ 100% nét gốc!</span>
         </div>
         <div class="preview-steps">
           <div class="preview-step"><strong>1. Tải miễn phí</strong>Gõ FFKEY lấy Mã máy</div>
@@ -1498,7 +1850,7 @@
           <h2 class="section-title">Danh sách sản phẩm</h2>
           <p class="section-desc">Thanh toán VietQR nhanh gọn, hệ thống tự động cấp Key bản quyền và lưu vào Kho Key của bạn.</p>
         </div>
-        <a href="#my-keys" class="btn btn-soft">🔑 Xem Kho Key của tôi</a>
+        <a href="#my-keys" class="btn btn-soft" onclick="handleMyKeysClick(event)">🔑 Xem Kho Key của tôi</a>
       </div>
 
       <div class="products-grid" id="productsGrid"></div>
@@ -1616,6 +1968,17 @@
     </div>
   </div>
 
+  <!-- ================= PRODUCT DEMO MODAL ================= -->
+  <div class="modal-overlay" id="productDemoModal" onclick="if (event.target === this) closeProductDemo()">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="productDemoTitle">Video công dụng sản phẩm</h3>
+        <button type="button" class="icon-close" onclick="closeProductDemo()" aria-label="Đóng">&times;</button>
+      </div>
+      <div id="productDemoBody"></div>
+    </div>
+  </div>
+
   <!-- ================= ACCOUNT MODAL ================= -->
   <div class="modal-overlay" id="authModal">
     <div class="modal">
@@ -1623,6 +1986,8 @@
         <h3 id="authModalTitle">Tài khoản thành viên</h3>
         <button type="button" class="icon-close" onclick="closeAuthModal()" aria-label="Đóng">&times;</button>
       </div>
+
+      <div id="authNoticeBox" class="info-box" style="display: none;"></div>
 
       <div class="auth-tabs" role="tablist">
         <button type="button" class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Đăng nhập</button>
@@ -1727,6 +2092,10 @@
       FACEBOOK_URL: "https://facebook.com",
       EMAIL_HO_TRO: "hotro@svcadstore.vn",
       DOWNLOAD_URL: "https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/FixFontVN_v1.0.zip",
+      HERO_VIDEO_URL: "",
+      HERO_VIDEO_POSTER: "",
+      HERO_VIDEO_TITLE: "Sửa lỗi font AutoCAD: Thủ công mất 30 phút vs. 1 lệnh FFVN",
+      HERO_VIDEO_SUBTITLE: "Xem trực quan cách xử lý bản vẽ lỗi font & giữ nguyên 100% nét gốc",
       SUPABASE_URL: "",
       SUPABASE_ANON_KEY: "",
       PRODUCTS: []
@@ -1737,8 +2106,13 @@
       KEYS: "svcad_keys_v1",
       USERS: "svcad_users_v1",
       SESSION: "svcad_session_v1",
-      PENDING: "svcad_pending_order_v1"
+      PENDING: "svcad_pending_order_v1",
+      THEME: "svcad_theme_v1",
+      SALES: "svcad_sales_v1"
     };
+
+    let pendingScrollToVault = false;
+    let lastGuestOrderCode = "";
 
     // =========================================================================
     // TIỆN ÍCH CHUNG
@@ -1830,7 +2204,198 @@
     }
 
     // =========================================================================
-    // HIỂN THỊ SẢN PHẨM
+    // GIAO DIỆN SÁNG / TỐI (LIGHT / DARK MODE)
+    // =========================================================================
+    function getCurrentTheme() {
+      const attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark" || attr === "light") return attr;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+        if (saved === "dark" || saved === "light") return saved;
+      } catch {
+        // Ignore storage access errors
+      }
+      return "light";
+    }
+
+    function applyTheme(theme) {
+      const normalized = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", normalized);
+      try {
+        localStorage.setItem(STORAGE_KEYS.THEME, normalized);
+      } catch {
+        // Ignore storage access errors
+      }
+
+      const btn = document.getElementById("themeToggleBtn");
+      if (!btn) return;
+      if (normalized === "dark") {
+        btn.title = "Chuyển sang giao diện Sáng";
+        btn.setAttribute("aria-label", "Chuyển sang giao diện Sáng");
+        btn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        `;
+      } else {
+        btn.title = "Chuyển sang giao diện Tối";
+        btn.setAttribute("aria-label", "Chuyển sang giao diện Tối");
+        btn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        `;
+      }
+    }
+
+    function toggleTheme() {
+      const next = getCurrentTheme() === "dark" ? "light" : "dark";
+      applyTheme(next);
+      showToast(next === "dark" ? "Đã chuyển sang chế độ Tối" : "Đã chuyển sang chế độ Sáng");
+    }
+
+    function initTheme() {
+      applyTheme(getCurrentTheme());
+    }
+
+    // =========================================================================
+    // XỬ LÝ VIDEO (YOUTUBE & .MP4 NỘI BỘ) + VIDEO INTRO HERO
+    // =========================================================================
+    function extractYouTubeId(url) {
+      const raw = String(url || "").trim();
+      if (!raw) return "";
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtube\.com\/watch\?.*&v=)([a-zA-Z0-9_-]{11})/,
+        /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/
+      ];
+      for (const re of patterns) {
+        const m = raw.match(re);
+        if (m && m[1]) return m[1];
+      }
+      return "";
+    }
+
+    function parseVideoSource(rawUrl) {
+      const url = String(rawUrl || "").trim();
+      if (!url) return { type: "empty", url: "" };
+
+      const ytId = extractYouTubeId(url);
+      if (ytId) {
+        return {
+          type: "youtube",
+          id: ytId,
+          embedUrl: `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`,
+          thumbUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+        };
+      }
+
+      if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url) || url.startsWith("./") || url.startsWith("/") || url.startsWith("videos/")) {
+        return { type: "video", url };
+      }
+
+      return { type: "iframe", embedUrl: url };
+    }
+
+    function renderHeroVideo() {
+      const stage = document.getElementById("heroVideoStage");
+      if (!stage) return;
+
+      const src = parseVideoSource(CFG.HERO_VIDEO_URL);
+      const posterUrl = String(CFG.HERO_VIDEO_POSTER || "").trim() || (src.type === "youtube" ? src.thumbUrl : "");
+      const title = CFG.HERO_VIDEO_TITLE || "Sửa lỗi font AutoCAD: Thủ công mất 30 phút vs. 1 lệnh FFVN";
+      const subtitle = CFG.HERO_VIDEO_SUBTITLE || "Xem trực quan cách xử lý bản vẽ lỗi font & giữ nguyên 100% nét gốc";
+
+      stage.innerHTML = `
+        <div class="hero-video-cover" role="button" tabindex="0" onclick="playHeroVideo()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); playHeroVideo(); }" aria-label="Phát video giới thiệu FixFontVN">
+          ${posterUrl ? `<img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(title)}" class="hero-video-poster" onerror="this.style.display='none'">` : ""}
+          <div class="hero-video-scrim"></div>
+          <div class="video-compare-pills">
+            <span class="compare-pill before">❌ Thủ công: Lỗi chữ, sửa từng Style</span>
+            <span class="compare-pill after">⚡ Lisp FFVN: 1 lệnh chuẩn ngay</span>
+          </div>
+          <div class="video-play-center">
+            <span class="video-play-btn" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="margin-left: 3px;">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </span>
+            <span class="video-play-label">${src.type === "empty" ? "🎬 Video Intro (Chờ gắn link)" : "▶ Bấm xem Video Intro"}</span>
+          </div>
+          <div class="hero-video-caption">
+            <strong>${escapeHtml(title)}</strong>
+            <span>${escapeHtml(subtitle)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function playHeroVideo() {
+      const stage = document.getElementById("heroVideoStage");
+      if (!stage) return;
+      const src = parseVideoSource(CFG.HERO_VIDEO_URL);
+      if (src.type === "empty") {
+        showToast("Video Intro đang cập nhật — bạn có thể dán link vào HERO_VIDEO_URL trong config.js.");
+        return;
+      }
+
+      if (src.type === "video") {
+        const posterAttr = CFG.HERO_VIDEO_POSTER ? `poster="${escapeHtml(CFG.HERO_VIDEO_POSTER)}"` : "";
+        stage.innerHTML = `<video src="${escapeHtml(src.url)}" ${posterAttr} controls autoplay playsinline></video>`;
+        return;
+      }
+
+      stage.innerHTML = `<iframe src="${escapeHtml(src.embedUrl)}" title="${escapeHtml(CFG.HERO_VIDEO_TITLE || "Video Intro")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+    }
+
+    // =========================================================================
+    // ĐẾM LƯỢT ĐÃ MUA (TÙY CHỈNH TRONG CONFIG.JS + TỰ CỘNG KHI THANH TOÁN)
+    // =========================================================================
+    function getSalesStore() {
+      const store = readJson(STORAGE_KEYS.SALES, null);
+      if (store && typeof store === "object") {
+        return {
+          byProduct: store.byProduct && typeof store.byProduct === "object" ? store.byProduct : {},
+          countedOrders: Array.isArray(store.countedOrders) ? store.countedOrders : []
+        };
+      }
+      return { byProduct: {}, countedOrders: [] };
+    }
+
+    function getProductSoldCount(product) {
+      if (!product) return 0;
+      const base = Math.max(0, Number(product.soldCount) || 0);
+      const store = getSalesStore();
+      const extra = Math.max(0, Number(store.byProduct[product.id]) || 0);
+      return base + extra;
+    }
+
+    function recordOrderSales(orderCode, items) {
+      if (!orderCode || !Array.isArray(items) || !items.length) return;
+      const store = getSalesStore();
+      if (store.countedOrders.includes(orderCode)) return;
+
+      for (const entry of items) {
+        if (!entry || !entry.id) continue;
+        const qty = Math.max(1, Number(entry.qty) || 1);
+        store.byProduct[entry.id] = (Number(store.byProduct[entry.id]) || 0) + qty;
+      }
+      store.countedOrders.push(orderCode);
+      writeJson(STORAGE_KEYS.SALES, store);
+      renderProducts();
+    }
+
+    // =========================================================================
+    // HIỂN THỊ SẢN PHẨM & MODAL VIDEO CÔNG DỤNG
     // =========================================================================
     function renderProducts() {
       const grid = document.getElementById("productsGrid");
@@ -1843,6 +2408,7 @@
 
       grid.innerHTML = products.map((p) => {
         const hasDiscount = Number(p.originalPrice) > Number(p.price);
+        const soldCount = getProductSoldCount(p);
         const featuresHtml = (p.features || []).map((f) => `<li>${escapeHtml(f)}</li>`).join("");
         return `
           <article class="product-card ${p.featured ? "featured" : ""}">
@@ -1852,6 +2418,9 @@
                 ${p.badge ? `<span class="hot-badge">${escapeHtml(p.badge)}</span>` : ""}
               </div>
               <h3 class="product-title">${escapeHtml(p.name)}</h3>
+              <div class="product-meta-row">
+                <span class="sold-badge">🔥 Đã bán <strong>${soldCount.toLocaleString("vi-VN")}</strong> lượt</span>
+              </div>
               <p class="product-desc">${escapeHtml(p.shortDesc || "")}</p>
               <div class="price-row">
                 <span class="price-current">${formatVND(p.price)}</span>
@@ -1859,13 +2428,81 @@
               </div>
               <ul class="features-list">${featuresHtml}</ul>
             </div>
-            <div class="product-actions">
-              <button type="button" class="btn btn-outline" onclick="addToCart('${escapeHtml(p.id)}', false)">+ Thêm vào giỏ</button>
-              <button type="button" class="btn btn-primary" onclick="addToCart('${escapeHtml(p.id)}', true)">Mua ngay</button>
+            <div>
+              <button type="button" class="btn btn-soft btn-demo-video" onclick="openProductDemo('${escapeHtml(p.id)}')">🎬 Xem video công dụng</button>
+              <div class="product-actions">
+                <button type="button" class="btn btn-outline" onclick="addToCart('${escapeHtml(p.id)}', false)">+ Thêm vào giỏ</button>
+                <button type="button" class="btn btn-primary" onclick="addToCart('${escapeHtml(p.id)}', true)">Mua ngay</button>
+              </div>
             </div>
           </article>
         `;
       }).join("");
+    }
+
+    function openProductDemo(productId) {
+      const product = findProduct(productId);
+      if (!product) return;
+
+      const src = parseVideoSource(product.demoVideoUrl);
+      const downloadUrl = product.downloadUrl || CFG.DOWNLOAD_URL || "#";
+      const soldCount = getProductSoldCount(product);
+      const hasDiscount = Number(product.originalPrice) > Number(product.price);
+      const featuresHtml = (product.features || []).map((f) => `<li>${escapeHtml(f)}</li>`).join("");
+
+      let videoHtml = "";
+      if (src.type === "empty") {
+        videoHtml = `
+          <div class="demo-video-empty">
+            <div class="demo-video-empty-icon">🎬</div>
+            <strong style="color: #fff; font-size: 1rem; margin-bottom: 4px;">Video demo đang cập nhật</strong>
+            <span style="font-size: 0.85rem; color: #94a3b8; max-width: 360px;">
+              Video minh họa trực quan cho ${escapeHtml(product.name)} sẽ sớm được bổ sung. Bạn có thể tải bộ cài dùng thử miễn phí ngay bên dưới!
+            </span>
+          </div>
+        `;
+      } else if (src.type === "video") {
+        const posterAttr = product.demoPoster ? `poster="${escapeHtml(product.demoPoster)}"` : "";
+        videoHtml = `<video src="${escapeHtml(src.url)}" ${posterAttr} controls autoplay playsinline></video>`;
+      } else {
+        videoHtml = `<iframe src="${escapeHtml(src.embedUrl)}" title="${escapeHtml(product.name)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      }
+
+      document.getElementById("productDemoTitle").textContent = `🎬 ${product.name}`;
+      document.getElementById("productDemoBody").innerHTML = `
+        <div class="demo-video-box">${videoHtml}</div>
+        <div class="demo-modal-meta">
+          <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
+            <span class="price-current" style="font-size: 1.4rem;">${formatVND(product.price)}</span>
+            ${hasDiscount ? `<span class="price-old">${formatVND(product.originalPrice)}</span>` : ""}
+          </div>
+          <span class="sold-badge">🔥 Đã bán <strong>${soldCount.toLocaleString("vi-VN")}</strong> lượt</span>
+        </div>
+        <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 12px;">${escapeHtml(product.shortDesc || "")}</p>
+        ${featuresHtml ? `<ul class="features-list" style="margin-bottom: 4px;">${featuresHtml}</ul>` : ""}
+        <div class="demo-modal-actions">
+          <a href="${escapeHtml(downloadUrl)}" target="_blank" rel="noopener" class="btn btn-download-trial">
+            ⬇️ Tải bộ cài miễn phí (Tặng 1 lượt dùng thử)
+          </a>
+          <button type="button" class="btn btn-primary" onclick="buyFromProductDemo('${escapeHtml(product.id)}')">
+            🛒 Mua ngay
+          </button>
+        </div>
+      `;
+
+      document.getElementById("productDemoModal").classList.add("active");
+    }
+
+    function closeProductDemo() {
+      const modal = document.getElementById("productDemoModal");
+      if (modal) modal.classList.remove("active");
+      const body = document.getElementById("productDemoBody");
+      if (body) body.innerHTML = "";
+    }
+
+    function buyFromProductDemo(productId) {
+      closeProductDemo();
+      addToCart(productId, true);
     }
 
     // =========================================================================
@@ -2358,6 +2995,8 @@
       const keysList = String(rawLicenseKey).split(",").map((k) => k.trim()).filter(Boolean);
       const hwids = activeOrder.hwids || [];
       const firstItem = (activeOrder.items && activeOrder.items[0]) || {};
+      const session = AuthService.getSession();
+      const ownerEmail = session && session.email ? session.email.trim().toLowerCase() : "";
 
       const issued = keysList.map((key, idx) => {
         const slot = (activeOrder.slots && activeOrder.slots[idx]) || null;
@@ -2368,15 +3007,21 @@
           productName: (slot && slot.productName) || firstItem.name || "FixFontVN",
           hwid: hwids[idx] || hwids[0] || "",
           key,
+          ownerEmail,
           downloadUrl: (slot && slot.downloadUrl) || firstItem.downloadUrl || CFG.DOWNLOAD_URL || "#",
           createdAt: now
         };
       });
 
+      if (!ownerEmail) {
+        lastGuestOrderCode = activeOrder.orderCode;
+      }
+
       const existingKeys = readJson(STORAGE_KEYS.KEYS, []);
       const filteredExisting = existingKeys.filter((x) => x.orderCode !== activeOrder.orderCode);
       writeJson(STORAGE_KEYS.KEYS, [...issued, ...filteredExisting]);
 
+      recordOrderSales(activeOrder.orderCode, activeOrder.items);
       localStorage.removeItem(STORAGE_KEYS.PENDING);
       cart = [];
       saveCart();
@@ -2432,17 +3077,59 @@
 
     function goToKeyVault() {
       closeCheckout();
+      if (!AuthService.getSession()) {
+        handleMyKeysClick();
+        return;
+      }
       const target = document.getElementById("my-keys");
       if (target) target.scrollIntoView({ behavior: "smooth" });
     }
 
     // =========================================================================
-    // KHO KEY CỦA TÔI (LOCALSTORAGE)
+    // KHO KEY CỦA TÔI (BẮT BUỘC ĐĂNG NHẬP)
     // =========================================================================
-    function renderKeyVault() {
+    function claimRecentGuestOrderForSession(session) {
+      if (!lastGuestOrderCode || !session || !session.email) return;
+      const email = session.email.trim().toLowerCase();
       const keys = readJson(STORAGE_KEYS.KEYS, []);
+      let changed = false;
+      const updated = keys.map((item) => {
+        if (item.orderCode === lastGuestOrderCode && !item.ownerEmail) {
+          changed = true;
+          return Object.assign({}, item, { ownerEmail: email });
+        }
+        return item;
+      });
+      if (changed) {
+        writeJson(STORAGE_KEYS.KEYS, updated);
+      }
+      lastGuestOrderCode = "";
+    }
+
+    function getAccountKeys(session) {
+      if (!session || !session.email) return [];
+      const email = session.email.trim().toLowerCase();
+      const allKeys = readJson(STORAGE_KEYS.KEYS, []);
+      return allKeys.filter((item) => String(item.ownerEmail || "").trim().toLowerCase() === email);
+    }
+
+    function handleMyKeysClick(event) {
+      if (!AuthService.getSession()) {
+        if (event) event.preventDefault();
+        pendingScrollToVault = true;
+        const msg = "Vui lòng đăng nhập để xem lịch sử đơn hàng và Key bản quyền đã mua";
+        openAuthModal("login", msg);
+        showToast(msg, "error");
+        return false;
+      }
+      return true;
+    }
+
+    function renderKeyVault() {
+      const session = AuthService.getSession();
       const pending = readJson(STORAGE_KEYS.PENDING, null);
-      document.getElementById("navKeyCount").textContent = keys.length;
+      const navPill = document.getElementById("navKeyCount");
+      const container = document.getElementById("keyVaultContainer");
 
       const pendingHtml = pending && pending.orderCode ? `
         <div class="pending-banner">
@@ -2457,11 +3144,32 @@
         </div>
       ` : "";
 
-      const container = document.getElementById("keyVaultContainer");
+      if (!session) {
+        if (navPill) {
+          navPill.textContent = "0";
+          navPill.style.display = "none";
+        }
+        container.innerHTML = pendingHtml + `
+          <div class="vault-empty">
+            <div class="vault-locked-icon" aria-hidden="true">🔒</div>
+            <h3>Đăng nhập để xem Kho Key của tôi</h3>
+            <p style="margin-bottom: 16px;">Vui lòng đăng nhập để xem lịch sử đơn hàng và Key bản quyền đã mua.</p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="handleMyKeysClick()">Đăng nhập / Đăng ký</button>
+          </div>
+        `;
+        return;
+      }
+
+      const keys = getAccountKeys(session);
+      if (navPill) {
+        navPill.textContent = keys.length;
+        navPill.style.display = "inline-flex";
+      }
+
       if (!keys.length) {
         container.innerHTML = pendingHtml + `
           <div class="vault-empty">
-            <h3>Bạn chưa có Key bản quyền nào</h3>
+            <h3>Tài khoản ${escapeHtml(session.email)} chưa có Key bản quyền nào</h3>
             <p style="margin-bottom: 16px;">Chọn mua sản phẩm bên trên, nhập Mã máy từ lệnh <code>FFKEY</code> và thanh toán VietQR để nhận Key tự động.</p>
             <a href="#products" class="btn btn-primary btn-sm">Xem sản phẩm</a>
           </div>
@@ -2586,13 +3294,28 @@
       `;
     }
 
-    function openAuthModal(tab = "login") {
+    function openAuthModal(tab = "login", noticeMessage = "") {
+      const noticeEl = document.getElementById("authNoticeBox");
+      if (noticeEl) {
+        if (noticeMessage) {
+          noticeEl.textContent = noticeMessage;
+          noticeEl.style.display = "block";
+        } else {
+          noticeEl.textContent = "";
+          noticeEl.style.display = "none";
+        }
+      }
       switchAuthTab(tab);
       document.getElementById("authModal").classList.add("active");
     }
 
     function closeAuthModal() {
       document.getElementById("authModal").classList.remove("active");
+      const noticeEl = document.getElementById("authNoticeBox");
+      if (noticeEl) {
+        noticeEl.textContent = "";
+        noticeEl.style.display = "none";
+      }
     }
 
     function switchAuthTab(tab) {
@@ -2638,9 +3361,16 @@
         showToast(res.error, "error");
         return;
       }
+      claimRecentGuestOrderForSession(res.session);
       renderAuthHeader();
+      renderKeyVault();
       closeAuthModal();
       showToast(`Xin chào ${res.session.name}!`, "success");
+      if (pendingScrollToVault) {
+        pendingScrollToVault = false;
+        const target = document.getElementById("my-keys");
+        if (target) target.scrollIntoView({ behavior: "smooth" });
+      }
     }
 
     async function handleRegister(e) {
@@ -2653,9 +3383,16 @@
         showToast(res.error, "error");
         return;
       }
+      claimRecentGuestOrderForSession(res.session);
       renderAuthHeader();
+      renderKeyVault();
       closeAuthModal();
       showToast("Đăng ký tài khoản thành công!", "success");
+      if (pendingScrollToVault) {
+        pendingScrollToVault = false;
+        const target = document.getElementById("my-keys");
+        if (target) target.scrollIntoView({ behavior: "smooth" });
+      }
     }
 
     async function handleForgotSendOtp(e) {
@@ -2715,15 +3452,25 @@
     }
 
     function handleLogout() {
+      pendingScrollToVault = false;
       AuthService.signOut();
       renderAuthHeader();
+      renderKeyVault();
       showToast("Đã đăng xuất tài khoản.");
     }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      closeProductDemo();
+      closeAuthModal();
+    });
 
     // =========================================================================
     // KHỞI CHẠY ỨNG DỤNG
     // =========================================================================
+    initTheme();
     applySiteConfig();
+    renderHeroVideo();
     renderProducts();
     renderCart();
     renderKeyVault();
